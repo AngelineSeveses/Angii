@@ -56,7 +56,7 @@ export default function App() {
       >
         Skip to content
       </Box>
-      <Header />
+      <Header overHero={!caseSlug} />
       <Box component="main" id="main" tabIndex={-1} sx={{ outline: 'none' }}>
         {caseStudy ? (
           <CaseStudy project={caseStudy} />

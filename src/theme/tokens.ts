@@ -28,22 +28,21 @@ export const color = {
   onInkRule: 'rgba(241, 240, 236, 0.14)',
 } as const
 
-// Gradients from the two brand blues: soft lilac light breaking in,
-// deepening to ultramarine. Used for the hero and on case study pages. Text
-// only sits on the ones with a color noted, checked at the lightest point.
+// Gradients from the brand blues. Used for the hero and on case study pages.
+// Text only sits on the ones with a color noted, checked at the lightest point.
 export const gradient = {
-  // The home page hero, under ivory text (6.57) or ivory at 0.86 (5.22) on the
-  // left; the lilac light gathers top right, behind the preview.
+  // The home page hero: deep ultramarine sinking to near navy, with ultramarine
+  // light rising behind the moving columns of work on the right, away from the
+  // copy. Behind the copy, ivory text reads at 11.8:1 and ivory at 0.8 at 7.9:1.
   hero: [
-    'radial-gradient(55% 75% at 90% 10%, rgba(201, 204, 255, 0.6) 0%, rgba(201, 204, 255, 0) 60%)',
-    'radial-gradient(45% 55% at 70% 100%, rgba(85, 98, 248, 0.5) 0%, rgba(85, 98, 248, 0) 70%)',
-    'linear-gradient(155deg, #2635EC 0%, #2230D8 45%, #18219E 100%)',
+    'radial-gradient(55% 80% at 80% 35%, rgba(43, 58, 247, 0.6) 0%, rgba(43, 58, 247, 0) 70%)',
+    'radial-gradient(45% 55% at 0% 100%, rgba(201, 204, 255, 0.1) 0%, rgba(201, 204, 255, 0) 70%)',
+    'linear-gradient(160deg, #121B8C 0%, #0A1068 48%, #060A3D 100%)',
   ].join(', '),
-  // The same for narrow screens, where the preview sits under the text: the
-  // lilac light moves to the bottom right, away from it.
+  // The same for narrow screens, where the work runs along the bottom.
   heroStacked: [
-    'radial-gradient(90% 40% at 100% 100%, rgba(201, 204, 255, 0.55) 0%, rgba(201, 204, 255, 0) 60%)',
-    'linear-gradient(165deg, #2635EC 0%, #2230D8 45%, #18219E 100%)',
+    'radial-gradient(110% 45% at 50% 100%, rgba(43, 58, 247, 0.65) 0%, rgba(43, 58, 247, 0) 70%)',
+    'linear-gradient(170deg, #121B8C 0%, #0A1068 55%, #060A3D 100%)',
   ].join(', '),
   // Imagery only (case study device trays): no text sits on it.
   stage: [
@@ -56,6 +55,13 @@ export const gradient = {
     'radial-gradient(70% 90% at 100% 0%, rgba(154, 163, 251, 0.4) 0%, rgba(154, 163, 251, 0) 60%)',
     'linear-gradient(155deg, #2635EC 0%, #2230D8 45%, #1A24B8 100%)',
   ].join(', '),
+} as const
+
+// The home hero is a card set just inside the screen edges, and the bar sits
+// inside it at the top of the page, so the two share an inset and side padding.
+export const heroFrame = {
+  inset: { xs: '8px', md: '12px' },
+  padX: { xs: 5, sm: 8, md: 10, lg: 14 },
 } as const
 
 // A soft lilac glow over the light canvas. Kept at 0.5 or less so muted gray

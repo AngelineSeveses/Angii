@@ -14,7 +14,7 @@ npm run dev
 | What | File |
 | --- | --- |
 | Name, email, social links, portrait, experiments link | `src/content/site.ts` |
-| The "a" mark with the arrow counter, used in the footer band and the hero gradient (also `public/favicon.svg`, `public/logo.svg`, `public/apple-touch-icon.png`). The header logo is the name alone, `Wordmark` in `src/components/Header.tsx` | `src/components/Logo.tsx` |
+| The "a" mark with the arrow counter, used in the footer band (also `public/favicon.svg`, `public/logo.svg`, `public/apple-touch-icon.png`). The header logo is the name alone, `Wordmark` in `src/components/Header.tsx` | `src/components/Logo.tsx` |
 | FAQ copy | `src/content/faqs.ts` |
 | Projects, screenshots, live URLs, role and tools | `src/content/projects.ts` |
 | Capabilities (three services) and the "What do you need?" options | `src/content/services.ts` |
@@ -23,9 +23,10 @@ npm run dev
 | Graphics on the three Capabilities cards | `src/components/ServiceGraphics.tsx` |
 | Process steps (they light up on hover or tap) and "What you can expect from me" | `src/sections/Approach.tsx` |
 | FAQ layout | `src/sections/Faq.tsx` |
-| Hero: copy, the gradient stage with the J&A Fence browser and phone preview, its PageSpeed gauge | `src/sections/Hero.tsx` |
-| Full-width sticky nav bar; the current section's link turns blue | `src/components/Header.tsx` |
-| Project cards' desktop and phone mockups, which scroll on hover; the browser frame shared with the hero | `src/components/Mockup.tsx` |
+| Hero: the full-screen deep blue card, its copy and the line along its bottom | `src/sections/Hero.tsx` |
+| The hero's moving columns of client homepages (rows on phones), with the pause button; the screenshots and their names | `src/components/Showcase.tsx`, `src/content/showcase.ts`, `public/images/showcase/` |
+| Nav: on the home page it starts inside the hero, clear, in light type; as soon as the page scrolls it draws in to a floating, frosted deep-blue bar that stays at the top (case studies have the floating bar from the start). The current section's link is underlined, and a thin lilac line along the bar's bottom fills as you read down the page | `src/components/Header.tsx` |
+| Project cards' desktop and phone mockups, which scroll on hover | `src/components/Mockup.tsx` |
 | Gray client logo band under the hero | `src/components/ClientLogos.tsx`, `logo` in `projects.ts` |
 | Brand colors, fonts, easing curves | `src/theme/tokens.ts` |
 | Type scale and MUI overrides | `src/theme/theme.ts` |
@@ -56,7 +57,7 @@ npm run dev
 - **Budget ranges** in `src/sections/Contact.tsx` are placeholders. Adjust to your pricing.
 - **Research section** (`src/sections/Research.tsx`) is built but not on the page until there's a published experiment. Add `<Research />` back in `src/App.tsx` after Beyond and set `site.experimentsHref`.
 - **Related work** on the Capabilities cards comes from `related` in `services.ts` (G&L Auto and America's Fence & Deck for website design, Integra Built and New Media Services for WordPress). The "Explore …" button scrolls to the first of them in Selected Work. Website Maintenance has no related work, so its button opens the contact form with "Website Maintenance" picked.
-- **Hero preview.** The browser and phone scroll the same J&A Fence captures as its case study. The gauge pinned to them is J&A Fence's real Desktop SEO score (100) from its PageSpeed Insights report, chosen through `speedHighlight`, and links to that report.
+- **Hero columns.** The first screen of fourteen live sites, taken at 1440 × 900 on Nov 4, 2026 and saved as 960 × 600 WebP, seven to a column and each shown once (`src/content/showcase.ts`): Fiftyone-fifty, Rehive, Crusaders Fence, New Media Services, Trace, Bidfood Home and G&L Auto; Wax Poets, White Glove Services, Genesys, Froggy Fence, Integra Built, Choice School Systems and Clean Space. Cookie banners, chat bubbles and notification prompts were hidden with CSS for the capture, not clicked. Bidfood Home shows its own notice that it no longer takes orders, and Choice School Systems is captured from its staging address. Keep at least six per column so a site never shows twice at once, and retake a capture when a site changes.
 - **Client logos** (`public/images/clients/`) were downloaded from each client's own site on Oct 26, 2026 (New Media Services from newmediaservices.com.au, which newmediaservices.com forwards to) and resized. The page shows them in gray and in color under the pointer. Replace a file if a client updates its logo.
 - **PageSpeed scores** (`pageSpeed` in `projects.ts`) are lab results from pagespeed.web.dev, tested Oct 25, 2026, each with a link to its report (checked against those saved reports on Oct 26, 2026). Each project card quotes one score from its report, such as "93/100 Desktop Performance", and links to it: desktop performance by default, or the category set in `speedHighlight` (New Media Services quotes Desktop Accessibility, 98, and J&A Fence quotes Desktop SEO, 100, because their desktop performance is 68 and 43). They describe the live sites today, not a before/after, and they drift as clients change content, plugins and hosting, so rerun the reports and update the numbers when you refresh the portfolio.
 - **SEO basics** (`seo` in `projects.ts`) list technical strengths found on each live site on Oct 25, 2026: structured data, sitemap pages, titles and descriptions, alt text and the PageSpeed SEO score. They describe the site, not who set each item up. New Media Services has none listed: its homepage has no meta description or structured data, and it points search engines to newmediaservices.com.au.

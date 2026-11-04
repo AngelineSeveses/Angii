@@ -69,6 +69,35 @@ img {
   }
 }
 
+@keyframes marquee-back {
+  from {
+    transform: translateX(-50%);
+  }
+}
+
+/* The hero's columns of client homepages (see Showcase). */
+@keyframes column-up {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes column-down {
+  from {
+    transform: translateY(-50%);
+  }
+}
+
+/* Reading progress along the bottom of the floating bar (see Header). */
+@keyframes read-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not(.lenis) {
     scroll-behavior: auto;
