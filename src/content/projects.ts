@@ -1,6 +1,4 @@
-// Most screenshots are served from marjondoping.com. Integra Built, America's
-// Fence & Deck and J&A Fence are self hosted in /public/images/projects/.
-// To self host the rest, copy them there and point IMAGE_BASE at that path.
+// Source for featured project screenshots still hosted on marjondoping.com.
 const IMAGE_BASE = 'https://marjondoping.com/images/projects/'
 
 export type ProjectImages = {
@@ -14,6 +12,10 @@ const shots = (key: string): Required<ProjectImages> => ({
 })
 
 const localShot = (key: string): ProjectImages => ({ desktop: `/images/projects/${key}-desktop.jpg` })
+const localShots = (key: string): Required<ProjectImages> => ({
+  desktop: `/images/projects/${key}-desktop.jpg`,
+  mobile: `/images/projects/${key}-mobile.jpg`,
+})
 
 export type Project = {
   slug: string
@@ -322,7 +324,7 @@ export const moreProjects: Project[] = [
     category: 'Commercial Cleaning · WordPress',
     url: 'https://cleanspaceonline.com/',
     displayUrl: 'cleanspaceonline.com',
-    images: shots('cleanspace'),
+    images: localShots('cleanspace'),
   },
   {
     slug: 'impact-cleaning',
@@ -330,7 +332,7 @@ export const moreProjects: Project[] = [
     category: 'Commercial Cleaning',
     url: 'https://impact.ca/',
     displayUrl: 'impact.ca',
-    images: shots('impact'),
+    images: localShots('impact'),
   },
   {
     slug: 'dm-tilt-n-load',
@@ -338,7 +340,7 @@ export const moreProjects: Project[] = [
     category: 'Transportation & Logistics',
     url: 'https://dmtiltnload.ca/',
     displayUrl: 'dmtiltnload.ca',
-    images: shots('dm'),
+    images: localShots('dm'),
   },
   {
     slug: 'burlington-food-hall',
@@ -346,7 +348,7 @@ export const moreProjects: Project[] = [
     category: 'Food & Hospitality',
     url: 'https://burlingtonfoodhall.com/',
     displayUrl: 'burlingtonfoodhall.com',
-    images: shots('burlington'),
+    images: localShots('burlington'),
   },
   {
     slug: '1-day-junk',
@@ -355,7 +357,7 @@ export const moreProjects: Project[] = [
     // TODO: this is a staging domain. Swap for the production URL when known.
     url: 'https://1dayjunk.brinkunlimited.website/',
     displayUrl: '1dayjunk',
-    images: shots('onedayjunk'),
+    images: localShots('onedayjunk'),
   },
   {
     slug: 'dutch-dragons',
@@ -363,7 +365,7 @@ export const moreProjects: Project[] = [
     category: 'Business & Investment',
     url: 'https://www.dutchdragons.nl/',
     displayUrl: 'dutchdragons.nl',
-    images: shots('dutchdragons'),
+    images: localShots('dutchdragons'),
   },
   {
     slug: 'dhcb',
@@ -371,7 +373,7 @@ export const moreProjects: Project[] = [
     category: 'Business Operations & Automation',
     url: 'https://dhcb.io/',
     displayUrl: 'dhcb.io',
-    images: shots('dhcb'),
+    images: localShots('dhcb'),
   },
   {
     slug: 'canadian-towing-ottawa',
@@ -379,7 +381,7 @@ export const moreProjects: Project[] = [
     category: 'Towing & Roadside Assistance',
     url: 'https://canadiantowingottawa.com/',
     displayUrl: 'canadiantowingottawa.com',
-    images: shots('towing'),
+    images: localShots('towing'),
   },
 ]
 
