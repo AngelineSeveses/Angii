@@ -35,22 +35,48 @@ export const availability = {
   also: 'Freelance website and front-end projects',
 }
 
-// Quotes from clients, managers or teammates. The first one is shown large
-// right after the work; any others sit beside it in a row. Use real quotes
-// only, with the person's permission.
+// Quotes from clients, managers and teammates, shown large right after the
+// work one at a time, in this order, with previous and next. Use real quotes
+// only, with the person's permission. photo is a small square picture in
+// public/images/people/ (160 × 160 is plenty); without one the initials show.
 //
 // placeholder: true marks a stand-in for trying out the layout. It shows on
 // your computer (npm run dev) with a "Placeholder" label, and never on the
-// live site. Replace the words with a real quote, delete the placeholder line,
-// and it goes live on the next deploy.
-export type Testimonial = { quote: string; name: string; role: string; placeholder?: boolean }
+// live site.
+export type Testimonial = { quote: string; name: string; role: string; photo?: string; placeholder?: boolean }
 export const testimonials: Testimonial[] = [
   {
+    quote: 'Angeline always does a great job! Her designs are clean, professional, and exactly what we’re looking for. The clients love her work, and it’s always great working with her!',
+    name: 'Ashton Sanders',
+    role: 'Secure Line Marketing',
+    photo: '/images/people/ashton.jpg',
+  },
+  {
     quote:
-      'Our old site tried to say everything at once. Angeline sorted it into a few clear pages, and now customers find the right service and ask for a quote without calling to ask where to click.',
-    name: 'Client name',
-    role: 'Owner, client company',
-    placeholder: true,
+      'Angeline is a talented and dedicated Web Designer and WordPress Developer with a great eye for detail and design. She consistently delivers clean, user-friendly websites while demonstrating creativity, initiative, and a willingness to learn. Her ability to turn ideas into functional and visually appealing digital experiences makes her a valuable part of any team.',
+    name: 'Marjon Doping',
+    role: 'Former Design Manager, New Media Services',
+    photo: '/images/people/marjon.jpg',
+  },
+  {
+    quote: 'Hey Angie, looks very clean! Thank you so much! All because of you 🫶',
+    name: 'Jesse van der Sluis',
+    role: 'Co-founder, Digitale Timmerman · Marketing and findability',
+    photo: '/images/people/jesse.jpg',
+  },
+  {
+    quote:
+      'I’ve had the pleasure of working with Angie, and I truly admire her work. Her designs are always clean and informative, beautiful yet professional. I have so much respect for her, both for her craft and her, as a person. I’ve seen how much she’s grown in her design skills, and I know she’ll only continue to grow even more over time.',
+    name: 'Moesha King',
+    role: 'Graphic/Web Designer & Content Creator, Rogers Hollow Consulting',
+    photo: '/images/people/moesha.jpg',
+  },
+  {
+    quote:
+      'Angeline is such an awesome and talented person to work with! With such an exceptional and creative mind she possesses in design, she never runs out of ideas and gets the job done quickly. I learned a lot from working with her!',
+    name: 'Francis Joshua Collado',
+    role: 'Front-end Developer, Rogers Hollow Consulting',
+    photo: '/images/people/francis.jpg',
   },
 ]
 

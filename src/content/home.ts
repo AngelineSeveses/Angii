@@ -1,4 +1,4 @@
-import { allProjects, featuredProjects } from './projects'
+import { featuredProjects } from './projects'
 
 // All the words on the home page, in one place, in the order they appear.
 // Rule of thumb: a heading says the point, and at most two sentences follow.
@@ -23,15 +23,16 @@ const tested = featuredProjects.filter((p) => p.pageSpeed)
 const lowestAccessibility = Math.min(...tested.flatMap((p) => [p.pageSpeed!.mobile.accessibility, p.pageSpeed!.desktop.accessibility]))
 const testedCount = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][tested.length] ?? String(tested.length)
 
-// The sales pitch, right after the work: three reasons, each backed by
-// something a hiring manager can check on this site.
+// The sales pitch, right after the work: three reasons, each with a number.
+// The project count is yours to keep up to date; the accessibility score is
+// worked out from the case studies, so it stays true.
 export const why = {
   title: 'Why hire me',
   lead: 'A designer and a developer in one hire, with live client websites to show for it.',
   points: [
     {
-      stat: String(allProjects.length),
-      label: 'client websites',
+      stat: '100+',
+      label: 'projects completed',
       body: 'Built for real businesses in outsourcing, construction, fencing, cleaning, logistics, towing and more.',
     },
     {
