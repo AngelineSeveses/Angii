@@ -4,7 +4,6 @@ export type Inquiry = {
   company: string
   needs: string[]
   message: string
-  budget: string
   timeline: string
   // Honeypot. Real people never see or fill this field.
   website: string
@@ -32,7 +31,6 @@ export async function submitInquiry(data: Inquiry): Promise<void> {
       company: data.company || '—',
       needs: data.needs.join(', '),
       message: data.message,
-      budget: data.budget || '—',
       timeline: data.timeline || '—',
       website: '',
     }).toString(),

@@ -5,23 +5,25 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { Plus } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { Section, SectionIndex } from '../components/Layout'
+import { Eyebrow, Section } from '../components/Layout'
 import { Reveal } from '../components/Reveal'
 import { SplitWords } from '../components/SplitWords'
 import { faqs } from '../content/faqs'
 import { mailto } from '../content/site'
 import { canHover, color, ease } from '../theme/tokens'
 
+// The FAQ from the first version of the site: one centered column, the
+// heading above the questions, the first answer open.
 export function Faq() {
   // The first answer starts open, which also shows the rest can be expanded.
   const [expanded, setExpanded] = useState<number | false>(0)
   return (
-    <Section labelledBy="faq-title" tone="paper">
+    <Section id="faq" labelledBy="faq-title" tone="paper">
       {/* One centered column: the heading, then the questions beneath it. */}
       <Box sx={{ maxWidth: 820, mx: 'auto' }}>
         <Box sx={{ textAlign: 'center', maxWidth: 680, mx: 'auto', mb: { xs: 10, md: 14 } }}>
           <Reveal sx={{ display: 'flex', justifyContent: 'center' }}>
-            <SectionIndex index="06" label="FAQ" tone="paper" />
+            <Eyebrow tone="paper">FAQ</Eyebrow>
           </Reveal>
           <SplitWords id="faq-title" text="A few things you might want to know." sx={{ typography: 'h2', m: 0, mt: { xs: 4, md: 6 } }} />
           <Typography sx={{ color: color.muted, mt: 6 }}>

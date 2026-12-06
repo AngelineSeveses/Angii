@@ -6,7 +6,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import type { DeviceScreens, Screen } from '../content/projects'
 import { type ScreenKind, useScreenLoops } from '../hooks/useScreenLoops'
 import { gsap, prefersReducedMotion } from '../motion/motion'
-import { canHover, color, ease, gradient } from '../theme/tokens'
+import { canHover, color, ease } from '../theme/tokens'
 
 const bezel = '#0E0E0E'
 const bezelEdge = '#2C2C2B'
@@ -55,8 +55,8 @@ export function DeviceShowcase({ screens, name, href, label }: DeviceShowcasePro
           position: 'relative',
           overflow: 'hidden',
           borderRadius: { xs: '20px', md: '32px' },
-          background: gradient.stage,
-          boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.2)',
+          // A plain tray, so the client's own colors are the only color here.
+          bgcolor: color.ivoryDeep,
           px: { xs: 5, sm: 10, md: 16 },
           pt: { xs: 10, sm: 12, md: 16 },
           pb: { xs: 16, sm: 18, md: 20 },
@@ -195,8 +195,8 @@ function Pill({ children, label, icon, iconEnd = false, href, onClick }: PillPro
         px: 3,
         py: 1.5,
         borderRadius: '999px',
-        fontSize: '0.8125rem',
-        lineHeight: '18px',
+        fontSize: '0.875rem',
+        lineHeight: '20px',
         fontWeight: 500,
         color: color.ink,
         bgcolor: color.paper,

@@ -2,50 +2,48 @@ import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { nav, mailto, site, type NavId } from '../content/site'
+import { nav, mailto, navItemFor, navSections, site, type NavId } from '../content/site'
 import { useInquiry } from '../context/inquiry'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { sectionHref } from '../lib/links'
 import { pauseScroll } from '../motion/motion'
-import { canHover, color, ease, font, heroFrame, reducedMotion } from '../theme/tokens'
+import { canHover, color, ease, font, reducedMotion } from '../theme/tokens'
 import { Btn } from './Btn'
+import { LogoMark } from './Logo'
 
-const navIds = nav.map((n) => n.id)
-
-// How far the page scrolls before the bar leaves the hero and floats.
-const FLOAT_AFTER = 24
-
-// The name is the logo: set in the display face, a size up from the nav, tightly tracked.
+// The logo: the blue "a" mark, then the name in the display face.
 export function Wordmark({ tone = 'ink' }: { tone?: 'ink' | 'ivory' }) {
   return (
-    <Typography
-      component="span"
-      sx={{
-        fontFamily: font.display,
-        fontWeight: 500,
-        fontSize: '1.25rem',
-        lineHeight: '28px',
-        letterSpacing: '-0.04em',
-        color: tone === 'ink' ? color.ink : color.onInk,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {site.name}
-    </Typography>
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 2.5 }}>
+      <Box component="span" sx={{ color: tone === 'ink' ? color.accent : color.onAccent, display: 'flex' }}>
+        <LogoMark size={24} />
+      </Box>
+      <Typography
+        component="span"
+        sx={{
+          fontFamily: font.display,
+          fontWeight: 500,
+          fontSize: '1.125rem',
+          lineHeight: '28px',
+          letterSpacing: '-0.03em',
+          color: tone === 'ink' ? color.ink : color.onAccent,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {site.name}
+      </Typography>
+    </Box>
   )
 }
 
-// The bar: name on the left, links in the middle, the call to action on the
-// right, always in light type. On the home page it starts inside the hero card,
-// as wide as the hero's copy with no background of its own. As soon as the page
-// scrolls, it draws in from the edges into a floating deep-blue bar, frosted
-// over whatever passes beneath, and stays there; scrolled back to the top, it
-// opens out into the hero again. Case studies have the floating bar from the
-// start. A thin lilac line along its bottom edge fills as you read down the page.
-export function Header({ overHero = false }: { overHero?: boolean }) {
-  const active = useActiveSection<NavId>(navIds)
+// A light bar floating at the top of every page: logo on the left, the
+// sections in the middle (in page order), "Hire me" on the right. The link
+// for the section you're reading is underlined, and a thin blue line along the
+// bar's bottom fills as you read down the page.
+export function Header() {
+  const active = navItemFor(useActiveSection(navSections))
   const { startInquiry } = useInquiry()
-  const [atTop, setAtTop] = useState(true)
+  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
 
@@ -53,7 +51,7 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
     let frame = 0
     const onScroll = () => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => setAtTop(window.scrollY < FLOAT_AFTER))
+      frame = requestAnimationFrame(() => setScrolled(window.scrollY > 8))
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -63,58 +61,29 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
     }
   }, [])
 
-  const inHero = overHero && atTop
-  const morph = `800ms ${ease.inOut}`
-
   return (
     <>
-      <Box
-        component="header"
-        sx={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1200,
-          // Only the bar itself takes clicks, not the strip around it.
-          pointerEvents: 'none',
-          '& :focus-visible': { outlineColor: color.onAccent },
-        }}
-      >
+      <Box component="header" sx={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1200, pointerEvents: 'none' }}>
         <Box
-          sx={[
-            {
-              pointerEvents: 'auto',
-              position: 'relative',
-              mx: 'auto',
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr auto', md: '1fr auto 1fr' },
-              alignItems: 'center',
-              columnGap: 4,
-              // The floating bar.
-              maxWidth: { xs: 'calc(100% - 16px)', md: 'min(1200px, calc(100% - 48px))' },
-              mt: { xs: '8px', md: '10px' },
-              height: { xs: 'calc(var(--header-h) - 8px)', md: 'calc(var(--header-h) - 12px)' },
-              pl: { xs: 4, md: 6 },
-              pr: { xs: 2, md: 2 },
-              borderRadius: { xs: '18px', md: '20px' },
-              bgcolor: 'rgba(9, 14, 84, 0.9)',
-              backdropFilter: 'blur(18px) saturate(1.4)',
-              boxShadow: `inset 0 0 0 1px rgba(201, 204, 255, 0.14), ${floatShadow}`,
-              transition: ['max-width', 'margin-top', 'height', 'padding', 'border-radius'].map((p) => `${p} ${morph}`).concat('background-color 600ms ease', 'box-shadow 600ms ease').join(', '),
-              [reducedMotion]: { transition: 'background-color 200ms ease, box-shadow 200ms ease' },
-            },
-            // Inside the hero: the card's width and the copy's side padding, clear.
-            inHero && {
-              maxWidth: { xs: 'calc(100% - 16px)', md: 'calc(100% - 24px)' },
-              mt: heroFrame.inset,
-              height: 'var(--header-h)',
-              px: heroFrame.padX,
-              bgcolor: 'rgba(9, 14, 84, 0)',
-              backdropFilter: 'blur(0px) saturate(1)',
-              boxShadow: `inset 0 0 0 1px rgba(201, 204, 255, 0), ${floatShadowOff}`,
-            },
-          ]}
+          sx={{
+            pointerEvents: 'auto',
+            position: 'relative',
+            mx: 'auto',
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr auto', md: '1fr auto 1fr' },
+            alignItems: 'center',
+            columnGap: 4,
+            maxWidth: { xs: 'calc(100% - 16px)', md: 'min(1200px, calc(100% - 48px))' },
+            mt: { xs: '8px', md: '10px' },
+            height: { xs: 'calc(var(--header-h) - 8px)', md: 'calc(var(--header-h) - 12px)' },
+            pl: { xs: 4, md: 5 },
+            pr: 2,
+            borderRadius: { xs: '18px', md: '20px' },
+            bgcolor: scrolled ? 'rgba(255, 255, 255, 0.86)' : 'rgba(255, 255, 255, 0.6)',
+            backdropFilter: 'blur(18px) saturate(1.4)',
+            boxShadow: scrolled ? `inset 0 0 0 1px ${color.rule}, ${floatShadow}` : `inset 0 0 0 1px ${color.rule}`,
+            transition: 'background-color 300ms ease, box-shadow 300ms ease',
+          }}
         >
           <Box
             component="a"
@@ -123,14 +92,14 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
             onClick={() => setOpen(false)}
             sx={{ justifySelf: 'start', textDecoration: 'none', display: 'flex', alignItems: 'center', borderRadius: '8px' }}
           >
-            <Wordmark tone="ivory" />
+            <Wordmark />
           </Box>
 
           <NavLinks active={active} />
 
           <Box sx={{ justifySelf: 'end', display: 'flex', alignItems: 'center' }}>
-            <Btn tone="white" size="sm" onClick={() => startInquiry()} sx={{ display: { xs: 'none', md: 'inline-flex' } }}>
-              Let&rsquo;s Talk
+            <Btn tone="blue" size="sm" onClick={() => startInquiry()} sx={{ display: { xs: 'none', md: 'inline-flex' } }}>
+              Hire me
             </Btn>
             <MenuToggle open={open} onToggle={() => setOpen((o) => !o)} />
           </Box>
@@ -142,15 +111,15 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
             sx={{
               display: 'none',
               position: 'absolute',
-              left: { xs: 16, md: 24 },
-              right: { xs: 16, md: 24 },
+              left: { xs: 16, md: 20 },
+              right: { xs: 16, md: 20 },
               bottom: 0,
               height: '2px',
               borderRadius: '2px',
-              bgcolor: color.lilac,
+              bgcolor: color.accent,
               transformOrigin: 'left',
-              opacity: inHero ? 0 : 0.9,
-              transition: 'opacity 400ms ease',
+              opacity: scrolled ? 0.8 : 0,
+              transition: 'opacity 300ms ease',
               '@supports (animation-timeline: scroll())': {
                 display: 'block',
                 animation: 'read-progress linear both',
@@ -160,28 +129,23 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
           />
         </Box>
       </Box>
-      {/* Case studies: the bar floats over the page, so hold its space at the top. */}
-      {!overHero && <Box aria-hidden sx={{ height: 'var(--header-h)' }} />}
-      <MobileMenu open={open} onClose={close} active={active} below={inHero ? 'calc(var(--header-h) + 16px)' : undefined} />
+      {/* The bar floats over the page, so hold its space at the top. */}
+      <Box aria-hidden sx={{ height: 'var(--header-h)' }} />
+      <MobileMenu open={open} onClose={close} active={active} />
     </>
   )
 }
 
-const floatShadow = '0 16px 40px -12px rgba(2, 4, 30, 0.45)'
-const floatShadowOff = '0 16px 40px -12px rgba(2, 4, 30, 0)'
+const floatShadow = '0 16px 40px -16px rgba(14, 14, 14, 0.18)'
 
 // The phone menu card floats a little off the page, like a sheet.
-const cardShadow = '0 0 0 1px rgba(14, 14, 14, 0.06), 0 1px 2px rgba(10, 16, 90, 0.08), 0 24px 48px -20px rgba(10, 16, 90, 0.4)'
-
-// Plain ivory text links, brightening on hover. The section you're reading is
-// at full strength with a short underline.
-const linkTone = { rest: 'rgba(241, 240, 236, 0.78)', hover: color.onAccent, current: color.onAccent }
+const cardShadow = '0 0 0 1px rgba(14, 14, 14, 0.06), 0 1px 2px rgba(14, 14, 14, 0.06), 0 24px 48px -20px rgba(14, 14, 14, 0.3)'
 
 function NavLinks({ active }: { active: NavId | null }) {
-  const tone = linkTone
   return (
     <Box component="nav" aria-label="Primary" sx={{ display: { xs: 'none', md: 'block' } }}>
-      <Box component="ul" sx={{ display: 'flex', gap: 8, listStyle: 'none', m: 0, p: 0 }}>
+      {/* Six links: a little closer together on smaller laptops so the bar never crowds the name. */}
+      <Box component="ul" sx={{ display: 'flex', gap: { md: 6, lg: 8 }, listStyle: 'none', m: 0, p: 0 }}>
         {nav.map((item) => {
           const current = active === item.id
           return (
@@ -194,12 +158,12 @@ function NavLinks({ active }: { active: NavId | null }) {
                   position: 'relative',
                   display: 'block',
                   py: 2,
-                  fontSize: '0.875rem',
+                  fontSize: '0.9375rem',
                   lineHeight: '20px',
                   fontWeight: 500,
                   whiteSpace: 'nowrap',
                   textDecoration: 'none',
-                  color: current ? tone.current : tone.rest,
+                  color: current ? color.ink : color.slate,
                   transition: 'color 200ms ease',
                   '&::after': {
                     content: '""',
@@ -209,11 +173,11 @@ function NavLinks({ active }: { active: NavId | null }) {
                     bottom: 2,
                     height: '2px',
                     borderRadius: '2px',
-                    bgcolor: tone.current,
+                    bgcolor: color.accent,
                     transform: current ? 'scaleX(1)' : 'scaleX(0)',
                     transition: `transform 300ms ${ease.out}`,
                   },
-                  [canHover]: { '&:hover': { color: current ? tone.current : tone.hover } },
+                  [canHover]: { '&:hover': { color: color.ink } },
                   [reducedMotion]: { '&::after': { transition: 'none' } },
                 }}
               >
@@ -227,7 +191,6 @@ function NavLinks({ active }: { active: NavId | null }) {
   )
 }
 
-// A white circle on the blue bar.
 function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const line = {
     position: 'absolute',
@@ -235,7 +198,7 @@ function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => void })
     width: 14,
     height: '1.5px',
     borderRadius: 1,
-    bgcolor: color.ink,
+    bgcolor: color.onAccent,
     top: '50%',
     transition: `transform 400ms ${ease.out}`,
   } as const
@@ -251,7 +214,7 @@ function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => void })
         width: 40,
         height: 40,
         borderRadius: '50%',
-        bgcolor: color.paper,
+        bgcolor: color.accent,
         transition: `transform 160ms ${ease.out}`,
         '&:active': { transform: 'scale(0.94)' },
       }}
@@ -262,9 +225,9 @@ function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => void })
   )
 }
 
-// On phones the menu opens as a white card just below the bar, anchored to
-// the menu button, over a dimmed page. Tap outside or press Escape to close.
-function MobileMenu({ open, onClose, active, below }: { open: boolean; onClose: () => void; active: NavId | null; below?: string }) {
+// On phones the menu opens as a white card just below the bar, over a dimmed
+// page. Tap outside or press Escape to close.
+function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => void; active: NavId | null }) {
   const firstLink = useRef<HTMLAnchorElement>(null)
   const { startInquiry } = useInquiry()
 
@@ -315,8 +278,7 @@ function MobileMenu({ open, onClose, active, below }: { open: boolean; onClose: 
         sx={{
           position: 'fixed',
           zIndex: 1150,
-          // Just under the bar, wherever it sits.
-          top: below ?? 'calc(var(--header-h) + 8px)',
+          top: 'calc(var(--header-h) + 8px)',
           left: { xs: '16px', sm: '24px' },
           right: { xs: '16px', sm: '24px' },
           maxHeight: 'calc(100svh - var(--header-h) - 24px)',
@@ -344,9 +306,7 @@ function MobileMenu({ open, onClose, active, below }: { open: boolean; onClose: 
                   onClick={onClose}
                   aria-current={active === item.id ? 'true' : undefined}
                   sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
+                    display: 'block',
                     px: 4,
                     py: 3,
                     borderRadius: '18px',
@@ -367,9 +327,6 @@ function MobileMenu({ open, onClose, active, below }: { open: boolean; onClose: 
                   }}
                 >
                   {item.label}
-                  <Typography variant="overline" component="span" sx={{ color: color.muted }}>
-                    0{i + 1}
-                  </Typography>
                 </Box>
               </li>
             ))}
@@ -384,7 +341,7 @@ function MobileMenu({ open, onClose, active, below }: { open: boolean; onClose: 
               startInquiry()
             }}
           >
-            Let&rsquo;s Talk
+            Hire me
           </Btn>
           <Box component="a" href={mailto} sx={{ justifySelf: 'center', color: color.slate, fontSize: '0.9375rem', lineHeight: '24px', py: 1 }}>
             {site.email}

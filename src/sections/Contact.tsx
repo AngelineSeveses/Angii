@@ -7,22 +7,21 @@ import Typography from '@mui/material/Typography'
 import { Check, CheckCircle, WarningCircle } from '@phosphor-icons/react'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Btn } from '../components/Btn'
-import { Section, SectionIndex } from '../components/Layout'
+import { Eyebrow, Section } from '../components/Layout'
 import { Reveal } from '../components/Reveal'
 import { SplitWords } from '../components/SplitWords'
-import { needs } from '../content/services'
+import { needs } from '../content/home'
 import { mailto, site } from '../content/site'
 import { useInquiry } from '../context/inquiry'
 import { submitInquiry, type Inquiry } from '../lib/submitInquiry'
 import { canHover, color, ease, font } from '../theme/tokens'
 
-const budgets = ['Not sure yet', 'Under $2,000', '$2,000 to $5,000', '$5,000 to $10,000', '$10,000+']
 const timelines = ['Flexible', 'As soon as possible', 'Within a month', 'One to three months', 'Three months or more']
 
 type Errors = Partial<Record<'name' | 'email' | 'needs' | 'message', string>>
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
-const emptyForm: Inquiry = { name: '', email: '', company: '', needs: [], message: '', budget: '', timeline: '', website: '' }
+const emptyForm: Inquiry = { name: '', email: '', company: '', needs: [], message: '', timeline: '', website: '' }
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 function validate(f: Inquiry): Errors {
@@ -44,15 +43,14 @@ export function ContactForm() {
   const successRef = useRef<HTMLDivElement>(null)
   const [seenNonce, setSeenNonce] = useState(preset.nonce)
 
-  // A service CTA elsewhere on the page preselects its matching need.
+  // A button elsewhere on the page (Hire me, a service) brings the form back
+  // if it was just sent, and preselects a need when it names one.
   // Adjusted during render rather than in an effect, so it lands in the same commit.
   if (preset.nonce !== seenNonce) {
     setSeenNonce(preset.nonce)
     const need = preset.need
-    if (need) {
-      setForm((f) => (f.needs.includes(need) ? f : { ...f, needs: [...f.needs, need] }))
-      setStatus((s) => (s === 'sent' ? 'idle' : s))
-    }
+    if (need) setForm((f) => (f.needs.includes(need) ? f : { ...f, needs: [...f.needs, need] }))
+    setStatus((s) => (s === 'sent' ? 'idle' : s))
   }
 
   useEffect(() => {
@@ -93,9 +91,9 @@ export function ContactForm() {
   return (
     <Section id="contact" labelledBy="contact-title" tone="ivory">
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(12, minmax(0, 1fr))' }, columnGap: 6, rowGap: 12, alignItems: 'start' }}>
-        <Box sx={{ gridColumn: { md: 'span 5' }, position: { md: 'sticky' }, top: { md: 112 } }}>
+        <Box sx={{ gridColumn: { md: 'span 5' }, position: { md: 'sticky' }, top: { md: 'calc(var(--header-h) + 40px)' } }}>
           <Reveal>
-            <SectionIndex index="07" label="Contact" />
+            <Eyebrow>Contact</Eyebrow>
           </Reveal>
           <SplitWords id="contact-title" text="Let's make your website work better." sx={{ typography: 'h2', m: 0, mt: { xs: 4, md: 6 }, maxWidth: 560 }} />
           <Typography variant="subtitle1" sx={{ color: color.slate, mt: 6 }}>
@@ -127,7 +125,7 @@ export function ContactForm() {
                 animation: `rise 600ms ${ease.out} both`,
               }}
             >
-              <CheckCircle size={28} color={color.blueDeep} weight="regular" aria-hidden />
+              <CheckCircle size={28} color={color.accent} weight="regular" aria-hidden />
               <Typography variant="h4" component="p" sx={{ mt: 4 }}>
                 Thanks for reaching out. Your message has been submitted.
               </Typography>
@@ -178,14 +176,9 @@ export function ContactForm() {
                 />
               </Field>
 
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 6 }}>
-                <Field id="budget" label="Budget range" optional>
-                  <ChoiceSelect id="budget" value={form.budget} options={budgets} onChange={(v) => set('budget', v)} />
-                </Field>
-                <Field id="timeline" label="Target timeline" optional>
-                  <ChoiceSelect id="timeline" value={form.timeline} options={timelines} onChange={(v) => set('timeline', v)} />
-                </Field>
-              </Box>
+              <Field id="timeline" label="Target timeline" optional>
+                <ChoiceSelect id="timeline" value={form.timeline} options={timelines} onChange={(v) => set('timeline', v)} />
+              </Field>
 
               {/* Honeypot, hidden from people and assistive tech. */}
               <Box aria-hidden sx={{ position: 'absolute', left: -9999, width: 1, height: 1, overflow: 'hidden' }}>
@@ -301,7 +294,7 @@ const inputSx = (invalid: boolean) => ({
   },
   [canHover]: { '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: invalid ? '#B42318' : color.ink } },
   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: invalid ? '#B42318' : color.blueDeep,
+    borderColor: invalid ? '#B42318' : color.accent,
     borderWidth: '1px',
     boxShadow: `0 0 0 3px ${invalid ? 'rgba(180,35,24,0.16)' : 'rgba(43,58,247,0.18)'}`,
   },

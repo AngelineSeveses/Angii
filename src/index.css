@@ -62,7 +62,7 @@ img {
   }
 }
 
-/* Endless name band in the footer. Paused while off screen (see Marquee). */
+/* The client logo band under the hero. Paused while off screen (see Marquee). */
 @keyframes marquee {
   to {
     transform: translateX(-50%);
@@ -75,19 +75,6 @@ img {
   }
 }
 
-/* The hero's columns of client homepages (see Showcase). */
-@keyframes column-up {
-  to {
-    transform: translateY(-50%);
-  }
-}
-
-@keyframes column-down {
-  from {
-    transform: translateY(-50%);
-  }
-}
-
 /* Reading progress along the bottom of the floating bar (see Header). */
 @keyframes read-progress {
   from {
@@ -95,6 +82,18 @@ img {
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+/* The green "available" dot: a soft ring that grows and fades (see Availability). */
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
   }
 }
 

@@ -41,7 +41,7 @@ export function SplitWords({ text, component = 'h2', id, sx, mode = 'rise', dela
       if (mode === 'rise') {
         gsap.fromTo(
           inner,
-          { yPercent: 115 },
+          { yPercent: 130 },
           {
             yPercent: 0,
             duration: 1.1,
@@ -75,8 +75,12 @@ export function SplitWords({ text, component = 'h2', id, sx, mode = 'rise', dela
               sx={{
                 display: 'inline-block',
                 verticalAlign: 'top',
-                // The mask clips the rising word; the padding keeps descenders.
-                ...(mode === 'rise' && { overflow: 'hidden', pb: '0.12em', mb: '-0.12em' }),
+                // The mask clips the rising word. Its padding, cancelled by an
+                // equal negative margin so the layout doesn't move, keeps every
+                // part of the letters inside it: descenders (Satoshi's reach
+                // 0.23em below the baseline) and the right edge of the last
+                // letter, which tight tracking pushes up to 0.04em past the box.
+                ...(mode === 'rise' && { overflow: 'hidden', px: '0.1em', mx: '-0.1em', pb: '0.25em', mb: '-0.25em' }),
               }}
             >
               <Box component="span" className="sw-in" sx={{ display: 'inline-block', ...(accented.has(bare(word)) && { color: color.accent }) }}>

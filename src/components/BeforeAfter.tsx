@@ -119,7 +119,7 @@ export function BeforeAfter({ pair, name, sizes, eager = false }: { pair: Compar
         [canHover]: { cursor: 'ew-resize' },
         '& img': { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' },
         // Keyboard focus lands on the hidden slider; show it on the handle.
-        '&:has(input:focus-visible) .ba-grip': { outline: `2px solid ${color.blue}`, outlineOffset: 3 },
+        '&:has(input:focus-visible) .ba-grip': { outline: `2px solid ${color.accent}`, outlineOffset: 3 },
       }}
     >
       <Box

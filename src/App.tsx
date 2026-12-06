@@ -4,18 +4,18 @@ import { useEffect } from 'react'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Section } from './components/Layout'
-import { faqSchema } from './content/faqs'
 import { findCaseStudy } from './content/projects'
 import { InquiryProvider } from './context/InquiryProvider'
 import { scrollToTarget, startSmoothScroll } from './motion/motion'
 import { CaseStudy } from './pages/CaseStudy'
-import { Process } from './sections/Approach'
-import { Beyond } from './sections/Beyond'
-import { Faq } from './sections/Faq'
+import { About } from './sections/About'
 import { ContactForm } from './sections/Contact'
+import { Faq } from './sections/Faq'
 import { Hero } from './sections/Hero'
-import { Problems } from './sections/Problems'
-import { Services } from './sections/Services'
+import { Process } from './sections/Process'
+import { Testimonials } from './sections/Testimonial'
+import { Tools } from './sections/Tools'
+import { Why } from './sections/Why'
 import { Work } from './sections/Work'
 import { color } from './theme/tokens'
 
@@ -48,7 +48,7 @@ export default function App() {
           borderRadius: '999px',
           bgcolor: color.ink,
           color: color.ivory,
-          fontWeight: 600,
+          fontWeight: 500,
           textDecoration: 'none',
           transform: 'translateY(-200%)',
           '&:focus-visible': { transform: 'none' },
@@ -56,27 +56,29 @@ export default function App() {
       >
         Skip to content
       </Box>
-      <Header overHero={!caseSlug} />
+      <Header />
       <Box component="main" id="main" tabIndex={-1} sx={{ outline: 'none' }}>
         {caseStudy ? (
           <CaseStudy project={caseStudy} />
         ) : caseSlug ? (
           <NotFound />
         ) : (
+          // Who I am and what I do, the proof, why hire me, how I work, more
+          // about me and my tools, then how to reach me.
           <>
             <Hero />
-            <Problems />
-            <Services />
             <Work />
-            <Beyond />
+            <Testimonials />
+            <Why />
             <Process />
+            <About />
+            <Tools />
             <Faq />
             <ContactForm />
           </>
         )}
       </Box>
       <Footer />
-      {!caseSlug && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
     </InquiryProvider>
   )
 }
@@ -87,7 +89,7 @@ function NotFound() {
       <Typography id="missing-title" variant="h2" component="h1">
         This case study isn&rsquo;t here.
       </Typography>
-      <Box component="a" href="/#work" sx={{ display: 'inline-block', mt: 6, color: color.ink, fontWeight: 500 }}>
+      <Box component="a" href="/#work" sx={{ display: 'inline-block', mt: 6, color: color.accent, fontWeight: 500 }}>
         See all the work
       </Box>
     </Section>

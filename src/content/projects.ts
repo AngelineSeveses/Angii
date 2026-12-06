@@ -24,6 +24,9 @@ export type Project = {
   url: string
   displayUrl: string
   images: ProjectImages
+  // The client's own logo, from their live site, for the hero's logo band.
+  // `display` is its height there in px, set so the logos read at an even weight.
+  logo?: ClientLogo
 }
 
 export type ComparePair = {
@@ -63,10 +66,6 @@ export type PageSpeed = {
   desktop: SpeedScores
 }
 
-export type ScoreCategory = 'performance' | 'accessibility' | 'bestPractices' | 'seo'
-// The one score a project card quotes, read from the report above so the two
-// never disagree. Each card shows its strongest result.
-export type SpeedHighlight = { device: 'mobile' | 'desktop'; category: ScoreCategory }
 
 // Full-length captures of the live homepage for the case study's laptop and
 // phone, which scroll through them slowly. Captured with headless Chrome at
@@ -82,11 +81,14 @@ const screens = (key: string, laptopHeight = 6000): DeviceScreens => ({
 })
 
 export type FeaturedProject = Project & {
-  // One line under the project name.
+  // The client's main brand color, picked from their live site. Their card in
+  // Selected work is filled with it; text turns light or dark to stay readable.
+  brand: string
+  // One line under the project name: what the site now does for its visitors.
   summary: string
-  // What the website has to do, shown on the card and the case study.
+  // What the website had to do. "The problem" on the case study.
   challenge: string
-  // Shown under "Read the story", one paragraph per entry.
+  // "What I did" on the case study, one paragraph per entry.
   story: string[]
   // Values wrapped in [brackets] are drafts and render with a "to confirm" marker.
   role: string
@@ -97,36 +99,25 @@ export type FeaturedProject = Project & {
   // The live site as it tests today. Not a before/after claim: the old sites
   // can no longer be measured.
   pageSpeed?: PageSpeed
-  // Defaults to desktop performance.
-  speedHighlight?: SpeedHighlight
   // Technical SEO strengths found on the live site, as plain facts.
   seo?: { checked: string; points: string[] }
   // Laptop and phone captures for the case study header.
   screens?: DeviceScreens
-  // The client's own logo, from their live site, for the hero's logo band.
-  // `display` is its height there in px, set so the five read at an even weight.
-  logo?: ClientLogo
+
+  // Optional. Each one shows on the case study only once it is filled in.
+  // Real facts and real words only.
+  // What changed after launch, e.g. "Quote requests went up in the first month."
+  outcome?: string
+  // One thing you would do next, or differently. Shows you think past the brief.
+  nextTime?: string
+  // A short quote from the client, used with their permission.
+  quote?: { text: string; name: string; role: string }
 }
 
-export type ClientLogo = { src: string; width: number; height: number; display: number }
+// onDark: the logo is drawn on its own black background, so it sits on a dark
+// plate on its project card and is left out of the gray logo band.
+export type ClientLogo = { src: string; width: number; height: number; display: number; onDark?: boolean }
 
-
-// Before/after images come from the case studies on the previous portfolio
-// (angelineseveses.vercel.app), resized by its image service. Copy them into
-// /public/images/ before that site goes offline.
-const CASE_STUDY_BASE = 'https://angelineseveses.vercel.app'
-const caseImage = (file: string, width: number) =>
-  `${CASE_STUDY_BASE}/_next/image?url=${encodeURIComponent(`/images/${file}`)}&w=${width}&q=75`
-const comparePair = (before: string, after: string, width: number, height: number): ComparePair => ({
-  before: caseImage(before, 1920),
-  after: caseImage(after, 1920),
-  srcSet: {
-    before: [1080, 1920, 3840].map((w) => `${caseImage(before, w)} ${w}w`).join(', '),
-    after: [1080, 1920, 3840].map((w) => `${caseImage(after, w)} ${w}w`).join(', '),
-  },
-  width,
-  height,
-})
 
 // Old designs recovered from the Wayback Machine (web.archive.org), captured at
 // the same 1440 × 900 framing as the live site, so the swipe lines up.
@@ -152,31 +143,40 @@ const speed = (report: string, mobile: SpeedScores, desktop: SpeedScores): PageS
 
 export const featuredProjects: FeaturedProject[] = [
   {
-    slug: 'new-media-services',
-    screens: screens('nms'),
-    logo: { src: '/images/clients/nms.png', width: 297, height: 49, display: 25 },
-    name: 'New Media Services',
-    category: 'Web Design · UI/UX · Website Development',
-    url: 'https://newmediaservices.com/',
-    displayUrl: 'newmediaservices.com',
-    images: shots('nms'),
-    summary: 'A clearer website for a global outsourcing company.',
-    challenge: "The challenge is to help visitors understand the company's services, navigate its offering, and find the information relevant to their needs.",
+    slug: '1-day-junk',
+    brand: '#D40C1B',
+    logo: { src: '/images/clients/onedayjunk.png', width: 465, height: 112, display: 36, onDark: true },
+    // Captured Dec 5, 2026 from the staging address below, the same way as the
+    // others. The YouTube videos on the homepage show as their thumbnails.
+    screens: {
+      laptop: { src: '/images/projects/onedayjunk-laptop.webp', width: 1200, height: 6000 },
+      phone: { src: '/images/projects/onedayjunk-phone.webp', width: 600, height: 8308 },
+      captured: 'Dec 5, 2026',
+    },
+    name: '1 Day Junk',
+    category: 'Junk Removal · Web Design · WordPress',
+    // TODO: a staging address. Swap in the production URL once the site is live,
+    // and set its site title in WordPress (Settings → General): the browser tab
+    // still reads "My WordPress Blog".
+    url: 'https://1dayjunk.brinkunlimited.website/',
+    displayUrl: '1dayjunk.brinkunlimited.website',
+    images: localShots('onedayjunk'),
+    summary: 'Helping people around Hamilton get their junk hauled away, starting with a free quote.',
+    challenge:
+      'A junk removal company with more than 20 services across Southern Ontario needs visitors to find their kind of job quickly and ask for a free quote without hunting for it.',
+    // Facts from the site as it stands. Edit these to say exactly what you did.
     story: [
-      'I worked on both the design and the build here, taking the design concepts all the way to working pages.',
-      'New Media Services covers a lot of ground, so most of my effort went into structure: tidy layouts, one consistent look from page to page, and information people can find without digging for it.',
+      '1 Day Junk clears out homes, offices and job sites around Hamilton, Ontario. I worked on the website in WordPress with Elementor.',
+      'Every service, from appliance removal to estate cleanouts, has its own page under one "What we Remove" menu, so visitors can go straight to their kind of job.',
+      'Every page leads to the same next step: a free quote, by form or by phone. The homepage explains the three-step process and the upfront pricing before anyone has to call.',
     ],
-    role: 'Web design, UI/UX and development',
-    compare: comparePair('old.webp', 'v2.webp', 4833, 2934),
-    pageSpeed: speed(
-      'https-newmediaservices-com/4xjetz29vw',
-      { performance: 39, accessibility: 98, bestPractices: 96, seo: 92, fcp: '4.5 s', lcp: '8.9 s', tbt: '810 ms', cls: '0', speedIndex: '8.8 s' },
-      { performance: 68, accessibility: 98, bestPractices: 96, seo: 92, fcp: '1.0 s', lcp: '1.5 s', tbt: '460 ms', cls: '0.006', speedIndex: '2.4 s' },
-    ),
-    speedHighlight: { device: 'desktop', category: 'accessibility' },
+    // In [brackets] until you confirm it: the case study shows a "to confirm" marker.
+    role: '[Web design, UI/UX and WordPress development]',
+    tools: 'WordPress, Elementor',
   },
   {
     slug: 'integra-built',
+    brand: '#FF8D00',
     screens: screens('integra'),
     logo: { src: '/images/clients/integra.png', width: 199, height: 96, display: 42 },
     name: 'Integra Built',
@@ -212,6 +212,7 @@ export const featuredProjects: FeaturedProject[] = [
   },
   {
     slug: 'americas-fence-and-deck',
+    brand: '#0D3862',
     screens: screens('americasfence'),
     logo: { src: '/images/clients/americasfence.png', width: 294, height: 64, display: 29 },
     name: 'America’s Fence & Deck',
@@ -247,6 +248,7 @@ export const featuredProjects: FeaturedProject[] = [
   },
   {
     slug: 'ja-fence',
+    brand: '#F37C49',
     screens: screens('jafence', 4583),
     logo: { src: '/images/clients/jafence.png', width: 166, height: 104, display: 46 },
     name: 'J&A Fence',
@@ -268,7 +270,6 @@ export const featuredProjects: FeaturedProject[] = [
       { performance: 51, accessibility: 94, bestPractices: 100, seo: 100, fcp: '3.5 s', lcp: '14.3 s', tbt: '510 ms', cls: '0', speedIndex: '5.4 s' },
       { performance: 43, accessibility: 94, bestPractices: 100, seo: 100, fcp: '1.0 s', lcp: '4.6 s', tbt: '730 ms', cls: '0.103', speedIndex: '2.3 s' },
     ),
-    speedHighlight: { device: 'desktop', category: 'seo' },
     seo: {
       checked: MEASURED,
       points: [
@@ -283,6 +284,7 @@ export const featuredProjects: FeaturedProject[] = [
   },
   {
     slug: 'gl-auto',
+    brand: '#0F2A4A',
     screens: screens('glauto'),
     logo: { src: '/images/clients/glauto.png', width: 207, height: 88, display: 40 },
     name: 'G&L Auto',
@@ -319,6 +321,17 @@ export const featuredProjects: FeaturedProject[] = [
 
 export const moreProjects: Project[] = [
   {
+    // A case study until Dec 2026, now one of the other websites. Its write-up,
+    // before/after images and PageSpeed report are in old-version/src/content/projects.ts.
+    slug: 'new-media-services',
+    logo: { src: '/images/clients/nms.png', width: 297, height: 49, display: 25 },
+    name: 'New Media Services',
+    category: 'Outsourcing · Web Design · UI/UX',
+    url: 'https://newmediaservices.com/',
+    displayUrl: 'newmediaservices.com',
+    images: shots('nms'),
+  },
+  {
     slug: 'clean-space',
     name: 'Clean Space',
     category: 'Commercial Cleaning · WordPress',
@@ -349,15 +362,6 @@ export const moreProjects: Project[] = [
     url: 'https://burlingtonfoodhall.com/',
     displayUrl: 'burlingtonfoodhall.com',
     images: localShots('burlington'),
-  },
-  {
-    slug: '1-day-junk',
-    name: '1 Day Junk',
-    category: 'Junk Removal & Local Services',
-    // TODO: this is a staging domain. Swap for the production URL when known.
-    url: 'https://1dayjunk.brinkunlimited.website/',
-    displayUrl: '1dayjunk',
-    images: localShots('onedayjunk'),
   },
   {
     slug: 'dutch-dragons',

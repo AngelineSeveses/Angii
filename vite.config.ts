@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { faqSchema } from './src/content/faqs.ts'
 import { caseStudyHref, featuredProjects } from './src/content/projects.ts'
 import { caseStudyMeta, homeMeta, site } from './src/content/site.ts'
 
@@ -48,7 +49,7 @@ const headTags = (page: Page) => {
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${esc(homeMeta.title)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    ...(page.path === '/' ? [jsonLd(website)] : []),
+    ...(page.path === '/' ? [jsonLd(website), jsonLd(faqSchema)] : []),
     jsonLd(person),
   ].join('\n    ')
 }

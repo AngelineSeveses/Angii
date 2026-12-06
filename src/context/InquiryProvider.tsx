@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useMemo, useState } from 'react'
-import type { Need } from '../content/services'
+import type { Need } from '../content/home'
 import { scrollToTarget } from '../motion/motion'
 import { InquiryContext, type Preset } from './inquiry'
 

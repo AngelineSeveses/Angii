@@ -3,71 +3,136 @@ import Dialog from '@mui/material/Dialog'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from '@phosphor-icons/react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, X } from '@phosphor-icons/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Btn } from '../components/Btn'
-import { PhoneFrame } from '../components/Frames'
+import { DraftAware } from '../components/DraftAware'
 import { Section, SectionHeader } from '../components/Layout'
-import { ProjectMockup } from '../components/Mockup'
-import { SpeedHighlight } from '../components/PageSpeed'
-import { Reveal } from '../components/Reveal'
+import { ProjectStage } from '../components/Mockup'
+import { work } from '../content/home'
 import { allProjects, caseStudyHref, featuredProjects, moreProjects, type FeaturedProject } from '../content/projects'
-import { useInquiry } from '../context/inquiry'
-import { pauseScroll, prefersReducedMotion } from '../motion/motion'
-import { canHover, color, ease, font } from '../theme/tokens'
+import { mesh, onDark } from '../lib/brand'
+import { gsap, pauseScroll } from '../motion/motion'
+import { canHover, color, ease, grid12, radius, space } from '../theme/tokens'
+
+// The projects stack like a deck while you scroll: each card holds near the
+// top of the screen and the next one slides up over it, while the one beneath
+// steps back a little. Only on screens wide and tall enough to show a whole
+// card, and only when motion is welcome; everywhere else the cards are a
+// plain list, one after another.
+const stackQuery = '(min-width: 900px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)'
+const stackMedia = `@media ${stackQuery}`
+// Motion is welcome but the screen is too narrow or too short for the stack.
+const plainQuery = '(prefers-reduced-motion: no-preference) and (max-width: 899.95px), (prefers-reduced-motion: no-preference) and (max-height: 719.95px)'
+const peek = 12 // px of each earlier card left showing above the next one
+const pad = (n: number) => String(n).padStart(2, '0')
+// Film-grain noise, drawn by the browser from this tiny SVG.
+const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`
 
 export function Work() {
   const [indexOpen, setIndexOpen] = useState(false)
+  const listRef = useRef<HTMLUListElement>(null)
+
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const items = Array.from(list.children) as HTMLElement[]
+    const mm = gsap.matchMedia()
+
+    mm.add(stackQuery, () => {
+      items.slice(0, -1).forEach((item, i) => {
+        const next = items[i + 1]
+        // Full size while it rests; steps back once the next card starts to
+        // cover it, until that card reaches its own resting place.
+        const restsAt = (el: HTMLElement) => parseFloat(getComputedStyle(el).top) || 0
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: next,
+              start: () => `top ${restsAt(item) + item.offsetHeight}px`,
+              end: () => `top ${restsAt(next)}px`,
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+          .to(item.querySelector('.project-card'), { scale: 0.94, ease: 'none' }, 0)
+          .to(item.querySelector('.project-shade'), { opacity: 1, ease: 'none' }, 0)
+      })
+    })
+
+    // The plain list fades each card up as it arrives, like the rest of the page.
+    mm.add(plainQuery, () => {
+      items.forEach((item) => {
+        gsap.from(item, { autoAlpha: 0, y: 24, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: item, start: 'top 92%', once: true } })
+      })
+    })
+
+    return () => mm.revert()
+  }, [])
 
   return (
-    <Section id="work" labelledBy="work-title" tone="ivory" sx={{ pt: { xs: 8, md: 10 } }}>
-      <SectionHeader
-        index="03"
-        label="Selected work"
-        titleId="work-title"
-        title="Real projects. Practical solutions."
-        count={featuredProjects.length}
-        lead="Every business has different needs. My work spans service businesses, construction, outsourcing, automotive, and other industries, with an emphasis on making websites easier to understand and use."
-      />
+    <Section id="work" labelledBy="work-title" tone="ivory" sx={{ pt: { xs: 4, md: 8 } }}>
+      <SectionHeader titleId="work-title" title={work.title} lead={work.lead} />
 
-      {/* White cards, two to a row. With an odd number of projects, the last
-          slot invites the visitor to start one. */}
       <Box
-        component="ol"
-        sx={{
-          listStyle: 'none',
-          m: 0,
-          p: 0,
-          display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-          gap: { xs: 4, md: 6 },
-        }}
+        component="ul"
+        ref={listRef}
+        sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', rowGap: { xs: 6, md: 8 } }}
       >
         {featuredProjects.map((project, i) => (
-          <Reveal component="li" key={project.slug} delay={(i % 2) * 80} sx={{ display: 'flex' }}>
-            <ProjectCard project={project} index={i} />
-          </Reveal>
+          <Box
+            component="li"
+            key={project.slug}
+            sx={{
+              [stackMedia]: {
+                position: 'sticky',
+                top: `calc(var(--header-h) + 24px + ${i * peek}px)`,
+              },
+            }}
+          >
+            <ProjectCard project={project} index={i} total={featuredProjects.length} />
+          </Box>
         ))}
-        {featuredProjects.length % 2 === 1 && (
-          <Reveal component="li" delay={80} sx={{ display: 'flex' }}>
-            <StartCard />
-          </Reveal>
-        )}
       </Box>
 
-      <MoreProjects onViewAll={() => setIndexOpen(true)} />
+      {/* The other websites, one click away instead of a long rail. */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 4,
+          mt: { xs: 12, md: 16 },
+          p: space.card,
+          borderRadius: radius.card,
+          bgcolor: color.ivoryDeep,
+        }}
+      >
+        <Typography sx={{ color: color.slate, maxWidth: 560 }}>
+          Plus {moreProjects.length} more client websites, for cleaning, logistics, food, towing and other businesses.
+        </Typography>
+        <Btn tone="white" onClick={() => setIndexOpen(true)} aria-haspopup="dialog">
+          See all {allProjects.length} websites
+        </Btn>
+      </Box>
+
       <ProjectIndex open={indexOpen} onClose={() => setIndexOpen(false)} />
     </Section>
   )
 }
 
-// One project in a white card: the live homepage on desktop and phone (both
-// scroll while the pointer rests on the card), then the write-up and its
-// real PageSpeed score. The before/after comparison lives on the case study.
-function ProjectCard({ project, index }: { project: FeaturedProject; index: number }) {
+// One project on a deep, dark version of the client's brand color, with the
+// color itself glowing behind the screens and a fine grain over it (see
+// mesh() in lib/brand.ts): their logo on a small plate, what kind of work it
+// was, the name, the one-line outcome, my role and the way into the case
+// study, beside the live homepage on desktop and phone. On hover the screens
+// lift a little; nothing else moves, since the cards themselves move while
+// the page scrolls.
+function ProjectCard({ project, index, total }: { project: FeaturedProject; index: number; total: number }) {
   const titleId = `project-${project.slug}`
-  const tags = project.category.split(' · ')
   const caseStudy = caseStudyHref(project.slug)
+  const logo = project.logo
   return (
     <Box
       component="article"
@@ -75,237 +140,108 @@ function ProjectCard({ project, index }: { project: FeaturedProject; index: numb
       id={`work-${project.slug}`}
       aria-labelledby={titleId}
       sx={{
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        bgcolor: color.paper,
-        borderRadius: { xs: '24px', md: '28px' },
-        p: { xs: 2, md: 3 },
+        ...grid12,
+        position: 'relative',
+        overflow: 'hidden',
+        minHeight: { md: 'clamp(480px, 40vw, 560px)' },
+        borderRadius: radius.card,
+        background: mesh(project.brand),
+        color: onDark.fg,
+        // The page's blue focus ring would vanish on the dark card.
+        '& :focus-visible': { outlineColor: onDark.fg },
+        // Fine grain, so the gradient reads as a surface rather than a screen fill.
+        '&::before': { content: '""', position: 'absolute', inset: 0, backgroundImage: grain, opacity: 0.22, mixBlendMode: 'overlay', pointerEvents: 'none' },
+        transformOrigin: 'center top',
         scrollMarginTop: 'calc(var(--header-h) + 16px)',
-        boxShadow: '0 0 0 1px rgba(14, 14, 14, 0.04)',
-        transition: 'box-shadow 300ms ease',
-        [canHover]: { '&:hover': { boxShadow: '0 0 0 1px rgba(14, 14, 14, 0.06), 0 28px 56px -32px rgba(14, 14, 14, 0.32)' } },
+        [canHover]: {
+          '&:hover .stage-browser': { transform: 'translateY(-8px)' },
+          '&:hover .stage-phone': { transform: 'translateY(-14px)' },
+        },
+        // A soft edge along the top, so a card reads as lying on the one below.
+        [stackMedia]: { boxShadow: '0 -1px 0 rgba(14,14,14,0.04), 0 -16px 40px -28px rgba(14,14,14,0.28)' },
       }}
     >
-      {/* The picture repeats the "View Project" link below, so it stays out of the tab order. */}
-      <Box component="a" href={caseStudy} tabIndex={-1} aria-hidden sx={{ display: 'block' }}>
-        {project.screens ? (
-          <ProjectMockup project={project} />
-        ) : (
-          <Box sx={{ aspectRatio: '16 / 11', borderRadius: { xs: '16px', md: '20px' }, overflow: 'hidden', bgcolor: color.ivory }}>
-            <Box component="img" src={project.images.desktop} alt="" loading="lazy" decoding="async" sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
-          </Box>
-        )}
-      </Box>
+      <Box
+        sx={{
+          gridColumn: { md: '1 / span 6', lg: '1 / span 5' },
+          p: space.card,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
+        <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
+          {logo && (
+            <Box
+              sx={{
+                display: 'inline-flex',
+                px: 4,
+                py: 3,
+                borderRadius: '12px',
+                bgcolor: logo.onDark ? color.ink : color.paper,
+                boxShadow: `inset 0 0 0 1px ${onDark.edge}`,
+              }}
+            >
+              <Box
+                component="img"
+                src={logo.src}
+                alt=""
+                width={logo.width}
+                height={logo.height}
+                decoding="async"
+                sx={{ display: 'block', height: Math.round(logo.display * 0.85), width: 'auto' }}
+              />
+            </Box>
+          )}
+          <Typography variant="body2" sx={{ color: onDark.soft, fontVariantNumeric: 'tabular-nums', display: { xs: 'none', md: 'block' } }}>
+            <Box component="span" sx={{ color: onDark.fg, fontWeight: 500 }}>{pad(index + 1)}</Box> / {pad(total)}
+          </Typography>
+        </Box>
 
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', px: { xs: 3, md: 5 }, pt: { xs: 6, md: 7 }, pb: { xs: 4, md: 5 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 4 }}>
-          <Typography id={titleId} variant="h3" component="h3">
+        <Box sx={{ mt: { xs: 10, md: 'auto' }, pt: { md: 10 } }}>
+          <Box component="ul" aria-label="Services" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexWrap: 'wrap', gap: 2, mb: 5 }}>
+            {project.category.split(' · ').map((c) => (
+              <Box
+                component="li"
+                key={c}
+                sx={{ px: 3, py: 1, borderRadius: '999px', bgcolor: onDark.tag, color: onDark.fg, fontSize: '0.8125rem', lineHeight: '20px', fontWeight: 500 }}
+              >
+                {c}
+              </Box>
+            ))}
+          </Box>
+          <Typography id={titleId} variant="h3" component="h3" sx={{ color: 'inherit' }}>
             {project.name}
           </Typography>
-          <Typography variant="overline" component="p" sx={{ m: 0, color: color.muted, fontVariantNumeric: 'tabular-nums' }}>
-            ({String(index + 1).padStart(2, '0')})
+          <Typography variant="subtitle1" sx={{ mt: 2, color: onDark.soft }}>
+            {project.summary}
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 3, color: onDark.soft }}>
+            My role: <DraftAware value={project.role} />
           </Typography>
         </Box>
-        <Typography sx={{ mt: 3, fontFamily: font.display, fontSize: { xs: '1.1875rem', md: '1.3125rem' }, lineHeight: 1.25, letterSpacing: '-0.02em' }}>
-          {project.summary}
-        </Typography>
-        <Typography sx={{ color: color.slate, mt: 3 }}>{project.challenge}</Typography>
 
-        <Typography variant="overline" component="p" id={`${titleId}-focus`} sx={{ m: 0, mt: 5, color: color.muted }}>
-          Focus
-        </Typography>
-        <Box component="ul" aria-labelledby={`${titleId}-focus`} sx={{ listStyle: 'none', m: 0, mt: 2, p: 0, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          {tags.map((t) => (
-            <Typography component="li" variant="caption" key={t} sx={{ px: 3, py: 1.5, borderRadius: '999px', bgcolor: color.ivory, color: color.ink }}>
-              {t}
-            </Typography>
-          ))}
-        </Box>
-
-        {/* Pinned to the bottom, so the two cards in a row line up. */}
-        <Box sx={{ mt: 'auto', pt: 6, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-          {project.pageSpeed && <SpeedHighlight speed={project.pageSpeed} pick={project.speedHighlight} sx={{ mt: 0 }} />}
-          {/* The full write-up lives on the project's case study page. */}
-          <Btn href={caseStudy} tone="white" aria-label={`View the ${project.name} project`}>
-            View Project
+        <Box sx={{ pt: 6 }}>
+          <Btn href={caseStudy} tone="white" className="card-cta" aria-label={`Read the ${project.name} case study`} >
+            Read case study
           </Btn>
         </Box>
       </Box>
-    </Box>
-  )
-}
 
-// Fills the empty slot after an odd number of projects with the next step.
-function StartCard() {
-  const { startInquiry } = useInquiry()
-  return (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: { xs: 360, md: 'auto' },
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: 10,
-        p: { xs: 8, md: 12 },
-        borderRadius: { xs: '24px', md: '28px' },
-        bgcolor: color.accent,
-        color: color.onAccent,
-      }}
-    >
-      <Typography variant="overline" component="p" sx={{ m: 0, color: 'rgba(241, 240, 236, 0.86)' }}>
-        Have a project in mind?
-      </Typography>
-      <Box>
-        <Typography component="h3" sx={{ typography: 'h2', color: 'inherit', maxWidth: 520 }}>
-          Let&rsquo;s make your website work better.
-        </Typography>
-        <Typography variant="subtitle1" sx={{ mt: 5, color: 'rgba(241, 240, 236, 0.86)', maxWidth: 440 }}>
-          You don&rsquo;t need to have every detail figured out before reaching out.
-        </Typography>
-        <Btn
-          tone="white"
-          onClick={() => startInquiry()}
-          sx={{ mt: 8 }}
-        >
-          Start a Project
-        </Btn>
-      </Box>
-    </Box>
-  )
-}
-
-// A sideways rail of phone views. Arrow buttons step one card at a time;
-// touch and trackpads scroll it directly.
-function MoreProjects({ onViewAll }: { onViewAll: () => void }) {
-  const rail = useRef<HTMLUListElement>(null)
-  const [edge, setEdge] = useState({ start: true, end: false })
-
-  useEffect(() => {
-    const el = rail.current
-    if (!el) return
-    const update = () => setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 4 })
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      el.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
-
-  const step = (dir: 1 | -1) => {
-    const el = rail.current
-    const card = el?.querySelector('li')
-    if (!el || !card) return
-    el.scrollBy({ left: dir * (card.getBoundingClientRect().width + 16), behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-  }
-
-  return (
-    <Box component="section" aria-labelledby="more-title" sx={{ mt: { xs: 20, md: 28 } }}>
-      <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6, mb: { xs: 6, md: 8 } }}>
-        <Box>
-          <Typography id="more-title" variant="h3" component="h3">
-            More Work
-          </Typography>
-          <Typography sx={{ color: color.muted, mt: 2 }}>Additional projects across different industries.</Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <RailButton label="Previous projects" disabled={edge.start} onClick={() => step(-1)}>
-            <ArrowLeft size={18} weight="bold" />
-          </RailButton>
-          <RailButton label="Next projects" disabled={edge.end} onClick={() => step(1)}>
-            <ArrowRight size={18} weight="bold" />
-          </RailButton>
-        </Box>
+      {/* The picture repeats the case study link, so it stays out of the tab order. */}
+      <Box component="a" href={caseStudy} tabIndex={-1} aria-hidden sx={{ display: 'block', gridColumn: { md: '7 / -1', lg: '6 / -1' }, position: 'relative' }}>
+        <ProjectStage project={project} />
       </Box>
 
+      {/* Darkens a card a touch as the next one covers it. */}
       <Box
-        component="ul"
-        ref={rail}
-        sx={{
-          listStyle: 'none',
-          m: 0,
-          p: 0,
-          display: 'flex',
-          gap: 4,
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
-        }}
-      >
-        {moreProjects.map((p) => (
-          <Box component="li" key={p.slug} sx={{ flex: { xs: '0 0 72%', sm: '0 0 40%', md: '0 0 29%', lg: '0 0 23%' }, scrollSnapAlign: 'start' }}>
-            <Box
-              component="a"
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${p.name}, ${p.category}. Open the live site in a new tab.`}
-              sx={{
-                display: 'block',
-                color: 'inherit',
-                textDecoration: 'none',
-                '& .more-phone': { transition: `transform 500ms ${ease.out}` },
-                '& .more-go': { transition: `transform 200ms ${ease.out}` },
-                [canHover]: {
-                  '&:hover .more-phone': { transform: 'translateY(-8px)' },
-                  '&:hover .more-go': { transform: 'translate(2px, -2px)' },
-                },
-              }}
-            >
-              <Box sx={{ bgcolor: color.ivoryDeep, borderRadius: '20px', px: { xs: 8, md: 10 }, pt: { xs: 8, md: 10 }, overflow: 'hidden', height: { xs: 360, md: 400 } }}>
-                <Box className="more-phone">
-                  <PhoneFrame src={p.images.mobile ?? p.images.desktop} alt="" width="100%" />
-                </Box>
-              </Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mt: 4 }}>
-                <Box>
-                  <Typography variant="h5" component="h4">
-                    {p.name}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: color.muted, mt: 0.5 }}>
-                    {p.category}
-                  </Typography>
-                </Box>
-                <Box className="more-go" sx={{ color: color.muted, pt: 1, flexShrink: 0 }}>
-                  <ArrowUpRight size={16} weight="bold" aria-hidden />
-                </Box>
-              </Box>
-            </Box>
-          </Box>
-        ))}
-      </Box>
-
-      <Btn tone="white" onClick={onViewAll} aria-haspopup="dialog" sx={{ mt: { xs: 8, md: 10 } }}>
-        View All Projects
-      </Btn>
+        className="project-shade"
+        aria-hidden
+        sx={{ position: 'absolute', inset: 0, zIndex: 2, borderRadius: 'inherit', bgcolor: 'rgba(14,14,14,0.3)', opacity: 0, pointerEvents: 'none' }}
+      />
     </Box>
-  )
-}
-
-function RailButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <IconButton
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      sx={{
-        width: 48,
-        height: 48,
-        color: color.ink,
-        bgcolor: color.paper,
-        boxShadow: `inset 0 0 0 1px ${color.rule}`,
-        transition: `transform 160ms ${ease.out}, opacity 200ms ease`,
-        '&:active': { transform: 'scale(0.94)' },
-        '&.Mui-disabled': { opacity: 0.4, color: color.ink },
-        [canHover]: { '&:hover': { bgcolor: color.paper, boxShadow: `inset 0 0 0 1px ${color.ink}` } },
-      }}
-    >
-      {children}
-    </IconButton>
   )
 }
 
@@ -355,16 +291,16 @@ function ProjectIndex({ open, onClose }: { open: boolean; onClose: () => void })
           }}
         >
           <Box>
-            <Typography variant="overline" component="p" sx={{ color: color.muted, m: 0 }}>
-              Project index · {allProjects.length} websites
-            </Typography>
             <Typography id="index-title" variant="h4" component="h2">
-              All projects
+              All {allProjects.length} websites
+            </Typography>
+            <Typography variant="body2" sx={{ color: color.muted }}>
+              Each one opens the live site in a new tab.
             </Typography>
           </Box>
           <IconButton
             onClick={onClose}
-            aria-label="Close project index"
+            aria-label="Close the list of websites"
             sx={{ color: color.ink, bgcolor: color.paper, '&:active': { transform: 'scale(0.94)' } }}
           >
             <X size={20} />

@@ -11,7 +11,7 @@ export const theme = createTheme({
   },
   palette: {
     mode: 'light',
-    primary: { main: color.blueDeep, contrastText: '#FFFFFF' },
+    primary: { main: color.accent, contrastText: '#FFFFFF' },
     secondary: { main: color.ink, contrastText: color.ivory },
     error: { main: '#B42318' },
     text: { primary: color.ink, secondary: color.muted },
@@ -24,63 +24,79 @@ export const theme = createTheme({
     fontSize: 16,
     fontWeightRegular: 400,
     fontWeightMedium: 500,
-    fontWeightBold: 600,
-    // Display sizes run large and regular weight with tight tracking; the
-    // tracking loosens as the size drops.
+    fontWeightBold: 700,
+    // Seven text styles in all, every line height on the 4px grid except the
+    // fluid hero headline. Headings are Satoshi Medium; tracking tightens a
+    // little as the size grows. Big headings get about 1.1 to 1.2 line height,
+    // enough that descenders never touch the line below.
+    //   h1 display      44 to 136, line height 1.1 (hero only)
+    //   h2 section      36/44 · 44/52 · 56/64
+    //   h3 card title   24/32 · 28/36
+    //   h4/h5 small     20/28
+    //   lead            18/28 · 20/28
+    //   body            16/24
+    //   small/label     14/20
+    // The hero headline only. It grows with the screen (44px on a phone, 9% of
+    // the width in between, 136px at most) so it spans the grid. Line height
+    // 1.1 leaves room for Satoshi's descenders (y, p, g) between the lines.
     h1: {
       fontFamily: font.display,
-      fontWeight: 400,
-      fontSize: '2.75rem', // 44
-      lineHeight: 1,
-      letterSpacing: '-0.04em',
-      '@media (min-width:640px)': { fontSize: '4rem' }, // 64
-      '@media (min-width:1200px)': { fontSize: '5.5rem', lineHeight: 0.96 }, // 88
+      fontWeight: 500,
+      fontSize: 'clamp(2.75rem, 9vw, 8.5rem)',
+      lineHeight: 1.1,
+      letterSpacing: '-0.045em',
     },
     h2: {
       fontFamily: font.display,
-      fontWeight: 400,
-      fontSize: '2.25rem', // 36
-      lineHeight: 1.04,
-      letterSpacing: '-0.035em',
-      '@media (min-width:640px)': { fontSize: '3rem' }, // 48
-      '@media (min-width:1200px)': { fontSize: '4.5rem', lineHeight: 1 }, // 72
+      fontWeight: 500,
+      fontSize: '2.25rem',
+      lineHeight: '2.75rem',
+      letterSpacing: '-0.025em',
+      '@media (min-width:640px)': { fontSize: '2.75rem', lineHeight: '3.25rem' },
+      '@media (min-width:1200px)': { fontSize: '3.5rem', lineHeight: '4rem' },
     },
     h3: {
       fontFamily: font.display,
-      fontWeight: 400,
-      fontSize: '1.75rem', // 28
-      lineHeight: 1.1,
-      letterSpacing: '-0.03em',
-      '@media (min-width:900px)': { fontSize: '2.25rem', lineHeight: 1.06 }, // 36
+      fontWeight: 500,
+      fontSize: '1.5rem',
+      lineHeight: '2rem',
+      letterSpacing: '-0.02em',
+      '@media (min-width:900px)': { fontSize: '1.75rem', lineHeight: '2.25rem' },
     },
     h4: {
       fontFamily: font.display,
       fontWeight: 500,
-      fontSize: '1.375rem', // 22
-      lineHeight: 1.27,
-      letterSpacing: '-0.02em',
+      fontSize: '1.25rem',
+      lineHeight: '1.75rem',
+      letterSpacing: '-0.01em',
     },
     h5: {
       fontFamily: font.display,
       fontWeight: 500,
-      fontSize: '1.125rem', // 18
-      lineHeight: 1.556,
-      letterSpacing: '-0.005em',
+      fontSize: '1.25rem',
+      lineHeight: '1.75rem',
+      letterSpacing: '-0.01em',
     },
-    subtitle1: { fontSize: '1.125rem', lineHeight: 1.556, fontWeight: 400 }, // lead 18/28
-    body1: { fontSize: '1rem', lineHeight: 1.5 }, // 16/24
-    body2: { fontSize: '0.875rem', lineHeight: 1.4286 }, // 14/20
+    // Nothing meant to be read is set below 14px.
+    subtitle1: {
+      fontSize: '1.125rem',
+      lineHeight: '1.75rem',
+      fontWeight: 400,
+      '@media (min-width:900px)': { fontSize: '1.25rem' },
+    }, // lead 18/28, 20/28
+    body1: { fontSize: '1rem', lineHeight: '1.5rem' }, // 16/24
+    body2: { fontSize: '0.875rem', lineHeight: '1.25rem' }, // 14/20
     // Small sentence-case labels, not shouting caps.
     overline: {
       fontFamily: font.body,
-      fontSize: '0.8125rem', // 13/18
-      lineHeight: 1.385,
+      fontSize: '0.875rem', // 14/20
+      lineHeight: '1.25rem',
       fontWeight: 500,
-      letterSpacing: '0.005em',
+      letterSpacing: 0,
       textTransform: 'none',
     },
-    caption: { fontSize: '0.75rem', lineHeight: 1.333, fontWeight: 500, letterSpacing: '0.01em' },
-    button: { fontWeight: 600, textTransform: 'none', letterSpacing: 0 },
+    caption: { fontSize: '0.875rem', lineHeight: '1.25rem', fontWeight: 500, letterSpacing: 0 },
+    button: { fontWeight: 500, textTransform: 'none', letterSpacing: 0 },
   },
   transitions: {
     easing: {
@@ -91,6 +107,13 @@ export const theme = createTheme({
     },
   },
   components: {
+    // Leads and small labels are paragraphs, not headings (MUI's default
+    // would make subtitle1 an h6 and show up in screen reader heading lists).
+    MuiTypography: {
+      defaultProps: {
+        variantMapping: { subtitle1: 'p', subtitle2: 'p' },
+      },
+    },
     MuiCssBaseline: {
       styleOverrides: {
         body: { backgroundColor: color.ivory, color: color.ink },
@@ -100,7 +123,7 @@ export const theme = createTheme({
       defaultProps: { disableRipple: true },
       styleOverrides: {
         root: {
-          '&.Mui-focusVisible': { outline: `2px solid ${color.blue}`, outlineOffset: 3 },
+          '&.Mui-focusVisible': { outline: `2px solid ${color.accent}`, outlineOffset: 3 },
         },
       },
     },

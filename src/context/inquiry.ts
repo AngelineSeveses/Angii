@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Need } from '../content/services'
+import type { Need } from '../content/home'
 
 export type Preset = { need: Need | null; nonce: number }
 

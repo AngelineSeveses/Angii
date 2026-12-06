@@ -19,7 +19,7 @@ const tones: Record<Tone, SxProps<Theme>> = {
   blue: {
     bgcolor: color.accent,
     color: color.onAccent,
-    [canHover]: { '&:hover': { bgcolor: '#1F2CD6' } },
+    [canHover]: { '&:hover': { bgcolor: color.accentHover } },
   },
   white: {
     bgcolor: color.paper,

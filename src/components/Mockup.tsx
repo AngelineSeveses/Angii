@@ -3,7 +3,7 @@ import type { SxProps, Theme } from '@mui/material/styles'
 import { LockSimple } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import type { FeaturedProject, Screen } from '../content/projects'
-import { canHover, color, ease, reducedMotion } from '../theme/tokens'
+import { color, ease } from '../theme/tokens'
 import { PhoneShell } from './DeviceShowcase'
 
 type BrowserFrameProps = {
@@ -63,8 +63,11 @@ export function BrowserFrame({ url, children, action, compact = false, className
               overflow: 'hidden',
             }}
           >
-            <LockSimple size={compact ? 9 : 11} weight="bold" aria-hidden />
-            {url}
+            <LockSimple size={compact ? 9 : 11} weight="bold" aria-hidden style={{ flexShrink: 0 }} />
+            {/* A long address ends in an ellipsis instead of being cut at both ends. */}
+            <Box component="span" sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {url}
+            </Box>
           </Box>
         </Box>
         {action ?? <Box aria-hidden sx={{ width: dot, flexShrink: 0 }} />}
@@ -74,33 +77,14 @@ export function BrowserFrame({ url, children, action, compact = false, className
   )
 }
 
-type HoverScreenProps = { shot: Screen; aspect: string; radius?: string; alt: string }
+type StillScreenProps = { shot: Screen; aspect: string; radius?: string; alt: string }
 
-// easeInOutSine (easings.net): an even, readable pace for scrolling a page.
-const readPace = 'cubic-bezier(0.37, 0, 0.63, 1)'
-
-// A full-length capture shown from the top. While the pointer rests on the
-// card around it (.project-card), it scrolls slowly to the bottom of the
-// capture, and glides back when the pointer leaves. Not on touch screens or
-// under reduced motion, where it simply shows the top.
-function HoverScreen({ shot, aspect, radius = '0', alt }: HoverScreenProps) {
+// The top of a full-length capture, standing still. The project cards stack
+// and move while the page scrolls, so the screens inside them do not scroll;
+// the scrolling preview of the whole page is on each case study instead.
+function StillScreen({ shot, aspect, radius = '0', alt }: StillScreenProps) {
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        aspectRatio: aspect,
-        // cqh = a percent of this screen's height, so the image can stop exactly at its end.
-        containerType: 'size',
-        overflow: 'hidden',
-        borderRadius: radius,
-        bgcolor: color.paper,
-        '& img': { transition: `transform 1100ms ${ease.out}` },
-        [canHover]: {
-          '.project-card:hover & img': { transform: 'translateY(calc(-100% + 100cqh))', transition: `transform 9s ${readPace} 150ms` },
-        },
-        [reducedMotion]: { '.project-card:hover & img': { transform: 'none' } },
-      }}
-    >
+    <Box sx={{ position: 'relative', aspectRatio: aspect, overflow: 'hidden', borderRadius: radius, bgcolor: color.paper }}>
       <Box
         component="img"
         src={shot.src}
@@ -116,38 +100,74 @@ function HoverScreen({ shot, aspect, radius = '0', alt }: HoverScreenProps) {
   )
 }
 
-// A project's live homepage on a desktop browser and a phone, side by side on
-// a soft tray. Both screens scroll while the pointer rests on the card.
-export function ProjectMockup({ project }: { project: FeaturedProject }) {
-  const screens = project.screens!
+// The picture half of a project card: a faint white design grid over the
+// card's gradient, the live homepage in a browser that runs off the card's
+// right and bottom edges, and the phone in front of it.
+// The browser fills whatever height the card has, so it always bleeds off the
+// edge; the capture is a full-length page, so there is always more to show.
+export function ProjectStage({ project }: { project: FeaturedProject }) {
+  const line = 'rgba(255, 255, 255, 0.07)'
+  const screens = project.screens
   return (
     <Box
       sx={{
         position: 'relative',
-        aspectRatio: '16 / 11',
-        borderRadius: { xs: '16px', md: '20px' },
-        bgcolor: color.ivory,
-        overflow: 'hidden',
+        height: { xs: 300, sm: 420, md: 'auto' },
+        minHeight: { md: '100%' },
+        '& .stage-browser, & .stage-phone': { transition: `transform 700ms ${ease.out}` },
       }}
     >
+      {/* Grid, fading out toward the text. */}
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`,
+          backgroundSize: '40px 40px',
+          backgroundPosition: '-1px -1px',
+          maskImage: 'radial-gradient(ellipse 70% 80% at 60% 45%, #000 20%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 80% at 60% 45%, #000 20%, transparent 75%)',
+        }}
+      />
+
       <BrowserFrame
         compact
         url={project.displayUrl}
+        className="stage-browser"
         sx={{
           position: 'absolute',
-          left: '7%',
-          top: '9%',
-          width: '74%',
-          boxShadow: '0 0 0 1px rgba(14,14,14,0.06), 0 18px 40px -22px rgba(14,14,14,0.45)',
+          left: { xs: '16%', md: '9%' },
+          right: { xs: '-24%', md: '-14%' },
+          top: { xs: 0, md: 72 },
+          bottom: { xs: -40, md: -48 },
+          display: 'flex',
+          flexDirection: 'column',
+          boxShadow: '0 0 0 1px rgba(255,255,255,0.08), 0 40px 80px -24px rgba(0,0,0,0.6)',
         }}
       >
-        <HoverScreen shot={screens.laptop} aspect="16 / 10" alt={`The ${project.name} homepage on a desktop browser.`} />
+        <Box sx={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden', bgcolor: color.paper }}>
+          <Box
+            component="img"
+            src={screens ? screens.laptop.src : project.images.desktop}
+            alt={`The ${project.name} homepage on a desktop browser.`}
+            width={screens ? screens.laptop.width : 1440}
+            height={screens ? screens.laptop.height : 900}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            sx={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', userSelect: 'none' }}
+          />
+        </Box>
       </BrowserFrame>
-      <Box sx={{ position: 'absolute', right: '7%', bottom: '-14%', width: '22%' }}>
-        <PhoneShell>
-          <HoverScreen shot={screens.phone} aspect="390 / 844" radius="12.4% / 5.75%" alt={`The ${project.name} homepage on a phone.`} />
-        </PhoneShell>
-      </Box>
+
+      {screens && (
+        <Box className="stage-phone" sx={{ position: 'absolute', left: { xs: '4%', md: '2%' }, bottom: { xs: -56, md: -40 }, width: { xs: '30%', sm: '24%', md: '23%' }, maxWidth: 190 }}>
+          <PhoneShell>
+            <StillScreen shot={screens.phone} aspect="390 / 844" radius="12.4% / 5.75%" alt={`The ${project.name} homepage on a phone.`} />
+          </PhoneShell>
+        </Box>
+      )}
     </Box>
   )
 }

@@ -6,38 +6,25 @@ import { type ReactNode, useEffect } from 'react'
 import { BeforeAfter } from '../components/BeforeAfter'
 import { Btn } from '../components/Btn'
 import { DeviceShowcase, PhoneShell } from '../components/DeviceShowcase'
+import { DraftAware } from '../components/DraftAware'
 import { ProjectShot } from '../components/Frames'
-import { Section, SectionIndex } from '../components/Layout'
-import { SpeedReport } from '../components/PageSpeed'
+import { Eyebrow, Section } from '../components/Layout'
+import { QualityChecks } from '../components/PageSpeed'
 import { Reveal } from '../components/Reveal'
-import { SplitWords } from '../components/SplitWords'
-import { caseStudyHref, featuredProjects, isDraft, type DeviceScreens, type FeaturedProject } from '../content/projects'
+import { caseStudyHref, featuredProjects, type DeviceScreens, type FeaturedProject } from '../content/projects'
 import { caseStudyMeta } from '../content/site'
-import { sectionHref } from '../lib/links'
-import { canHover, color, ease, font, glow, gradient } from '../theme/tokens'
+import { useInquiry } from '../context/inquiry'
+import { canHover, color, ease, grid12, radius, space } from '../theme/tokens'
 
-type ChapterId = 'overview' | 'compare' | 'screens' | 'seo' | 'speed'
-
-// A case study reads top to bottom: the work running on a laptop and a phone,
-// then numbered chapters. Chapters without material for a project drop out
-// and the rest renumber.
+// A case study reads in two layers. On top, for anyone skimming: what the site
+// does now, an "at a glance" box and the live site on a laptop and a phone.
+// Below, for anyone who wants the detail: the problem, what I did, the before
+// and after, the site on every screen, and the details that make it work.
+// Chapters without material for a project drop out.
 export function CaseStudy({ project }: { project: FeaturedProject }) {
   const index = featuredProjects.indexOf(project)
   const next = featuredProjects[(index + 1) % featuredProjects.length]
-  const focus = project.category.split(' · ')
-
-  const chapters = (
-    [
-      ['overview', true],
-      ['compare', !!project.compare],
-      ['screens', !!project.screens],
-      ['seo', !!project.seo],
-      ['speed', !!project.pageSpeed],
-    ] as [ChapterId, boolean][]
-  )
-    .filter(([, present]) => present)
-    .map(([id]) => id)
-  const num = (id: ChapterId) => String(chapters.indexOf(id) + 1).padStart(2, '0')
+  const { startInquiry } = useInquiry()
 
   useEffect(() => {
     const previous = document.title
@@ -49,84 +36,21 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
 
   return (
     <>
-      <Section labelledBy="case-title" tone="ivory" sx={{ pt: { xs: 8, md: 12 }, pb: { xs: 12, md: 16 }, backgroundImage: glow('85% 70%', '60% 50%', 0.45) }}>
+      {/* Layer 1: the summary. */}
+      <Section labelledBy="case-title" tone="ivory" sx={{ pt: { xs: 8, md: 12 }, pb: { xs: 12, md: 16 } }}>
         <BackLink />
 
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3, mt: { xs: 10, md: 14 } }}>
-          <Typography variant="overline" component="p" sx={{ m: 0, color: color.muted, fontVariantNumeric: 'tabular-nums' }}>
-            Case study ({String(index + 1).padStart(2, '0')})
-          </Typography>
-          <Typography
-            component="p"
-            variant="overline"
-            sx={{ m: 0, display: 'inline-flex', alignItems: 'center', gap: 2, px: 3, py: 1.5, borderRadius: '999px', bgcolor: color.lilac, color: color.ink }}
-          >
-            <Box component="span" aria-hidden sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: color.accent }} />
-            {project.name}
-          </Typography>
-        </Box>
-
-        <Box component="h1" id="case-title" sx={{ m: 0, mt: { xs: 6, md: 8 } }}>
+        <Eyebrow sx={{ mt: { xs: 10, md: 16 } }}>Case study · {project.name}</Eyebrow>
+        <Typography id="case-title" variant="h2" component="h1" sx={{ mt: 4, maxWidth: 1000 }}>
           <Box component="span" sx={visuallyHidden}>
             {project.name}:{' '}
           </Box>
-          <SplitWords component="span" text={project.summary} immediate sx={{ display: 'block', typography: 'h2', maxWidth: 1120 }} />
-        </Box>
+          {project.summary}
+        </Typography>
 
-        <Reveal delay={350}>
-          <Box
-            component="dl"
-            sx={{
-              m: 0,
-              mt: { xs: 10, md: 14 },
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(auto-fit, minmax(0, 1fr))' },
-              columnGap: 6,
-              rowGap: 6,
-            }}
-          >
-            <Meta term="Client">{project.name}</Meta>
-            <Meta term="Focus">
-              {focus.map((s) => (
-                <Box component="span" key={s} sx={{ display: 'block' }}>
-                  {s}
-                </Box>
-              ))}
-            </Meta>
-            <Meta term="My role">
-              <DraftAware value={project.role} />
-            </Meta>
-            {project.tools && (
-              <Meta term="Tools">
-                <DraftAware value={project.tools} />
-              </Meta>
-            )}
-            <Meta term="Website">
-              <Box
-                component="a"
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${project.displayUrl} (opens in a new tab)`}
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  color: color.ink,
-                  textDecoration: 'none',
-                  boxShadow: `inset 0 -1px 0 ${color.ruleStrong}`,
-                  '& svg': { transition: `transform 200ms ${ease.out}` },
-                  [canHover]: { '&:hover svg': { transform: 'translate(2px, -2px)' } },
-                }}
-              >
-                {project.displayUrl}
-                <ArrowUpRight size={14} weight="bold" aria-hidden />
-              </Box>
-            </Meta>
-          </Box>
-        </Reveal>
+        <AtAGlance project={project} />
 
-        <Box sx={{ mt: { xs: 10, md: 16 } }}>
+        <Box sx={{ mt: space.afterHeader }}>
           {project.screens ? (
             <DeviceShowcase screens={project.screens} name={project.name} href={project.url} label={project.displayUrl} />
           ) : (
@@ -142,17 +66,16 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
         </Box>
       </Section>
 
-      <Section labelledBy="overview-title" tone="ivory" sx={{ pt: { xs: 8, md: 12 } }}>
-        <Chapter index={num('overview')} label="The project" title="What I worked on" titleId="overview-title">
+      {/* Layer 2: the story. */}
+      <Section tone="ivory" sx={{ pt: 0 }}>
+        <Chapter title="The problem" titleId="problem-title">
+          <Typography sx={storyType}>{project.challenge}</Typography>
+        </Chapter>
+
+        <Chapter title="What I did" titleId="did-title">
           <Box sx={{ display: 'grid', gap: 6 }}>
-            <Typography variant="subtitle1" sx={{ m: 0, color: color.slate }}>
-              {project.challenge}
-            </Typography>
             {project.story.map((paragraph) => (
-              <Typography
-                key={paragraph}
-                sx={{ m: 0, fontFamily: font.display, fontSize: { xs: '1.25rem', md: '1.625rem' }, lineHeight: 1.35, letterSpacing: '-0.02em' }}
-              >
+              <Typography key={paragraph} variant="subtitle1" sx={{ m: 0, color: color.slate }}>
                 {paragraph}
               </Typography>
             ))}
@@ -161,16 +84,14 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
 
         {project.compare && (
           <Chapter
-            index={num('compare')}
-            label="Before and after"
-            title="The old site and the new one"
+            title="Before and after"
             titleId="compare-title"
             wide
             note={
               <>
-                Drag the handle, or use the arrow keys, to compare.{' '}
+                Drag the handle, or use the arrow keys, to compare the old homepage with the new one.{' '}
                 {project.compare.archivedOn &&
-                  `The old homepage is the version the Wayback Machine saved in ${project.compare.archivedOn}${
+                  `The old version is the one the Wayback Machine saved in ${project.compare.archivedOn}${
                     project.compare.archivedFrom ? `, when the company was still at ${project.compare.archivedFrom}` : ''
                   }.`}
                 {project.compare.missingImages && ' The archive did not keep some of its images, so a few areas show up blank.'}
@@ -183,35 +104,71 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
 
         {project.screens && (
           <Chapter
-            index={num('screens')}
-            label="Desktop and mobile"
-            title="Key screens, on desktop and mobile"
+            title="On phones and desktops"
             titleId="screens-title"
             wide
-            note={`Taken from the live homepage on ${project.screens.captured}, at 1440px on desktop and 390px on a phone.`}
+            note={`The live homepage, captured ${project.screens.captured} at 1440px wide on desktop and 390px on a phone.`}
           >
             <KeyScreens screens={project.screens} name={project.name} />
           </Chapter>
         )}
 
-        {project.seo && <SeoBasics seo={project.seo} index={num('seo')} />}
-        {project.pageSpeed && <SpeedReport speed={project.pageSpeed} name={project.name} index={num('speed')} />}
+        {project.seo && (
+          <Chapter title="Built to be found" titleId="seo-title" note={`What search engines find on the live site, checked ${project.seo.checked}.`}>
+            <CheckList items={project.seo.points} />
+          </Chapter>
+        )}
+
+        {project.pageSpeed && (
+          <Chapter title="Quality checks" titleId="quality-title">
+            <QualityChecks speed={project.pageSpeed} name={project.name} />
+          </Chapter>
+        )}
+
+        {project.outcome && (
+          <Chapter title="The result" titleId="result-title">
+            <Typography sx={storyType}>{project.outcome}</Typography>
+          </Chapter>
+        )}
+
+        {project.quote && (
+          <Chapter title="What the client said" titleId="quote-title">
+            <Box component="figure" sx={{ m: 0 }}>
+              <Box component="blockquote" sx={{ ...storyType, m: 0 }}>
+                &ldquo;{project.quote.text}&rdquo;
+              </Box>
+              <Box component="figcaption" sx={{ mt: 6 }}>
+                <Typography sx={{ fontWeight: 500 }}>{project.quote.name}</Typography>
+                <Typography variant="body2" sx={{ color: color.muted }}>
+                  {project.quote.role}
+                </Typography>
+              </Box>
+            </Box>
+          </Chapter>
+        )}
+
+        {project.nextTime && (
+          <Chapter title="What I'd do next" titleId="next-time-title">
+            <Typography variant="subtitle1" sx={{ m: 0, color: color.slate }}>
+              {project.nextTime}
+            </Typography>
+          </Chapter>
+        )}
       </Section>
 
-      <Section labelledBy="case-cta-title" tone="accent" sx={{ py: { xs: 20, md: 24 } }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(12, minmax(0, 1fr))' }, columnGap: 6, rowGap: 8, alignItems: 'end' }}>
+      <Section labelledBy="case-cta-title" tone="accent">
+        <Box sx={{ ...grid12, rowGap: 8, alignItems: 'end' }}>
           <Box sx={{ gridColumn: { md: 'span 8' } }}>
-            <Typography variant="overline" component="p" sx={{ m: 0, color: 'rgba(241, 240, 236, 0.86)' }}>
-              Have a project in mind?
+            <Typography id="case-cta-title" variant="h2" component="h2" sx={{ color: color.onAccent, m: 0 }}>
+              Hiring, or have a project in mind?
             </Typography>
-            <SplitWords id="case-cta-title" text="Let's make your website work better." sx={{ typography: 'h2', color: color.onAccent, m: 0, mt: { xs: 4, md: 6 } }} />
-            <Typography variant="subtitle1" sx={{ color: 'rgba(241, 240, 236, 0.86)', mt: 6, maxWidth: 560 }}>
-              You don&rsquo;t need to have every detail figured out before reaching out.
+            <Typography variant="subtitle1" sx={{ color: color.onAccentMuted, mt: 5, maxWidth: 560 }}>
+              Tell me a little about the role or the project, and I&rsquo;ll reply by email.
             </Typography>
           </Box>
           <Box sx={{ gridColumn: { md: '9 / span 4' }, display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: { md: 'flex-end' } }}>
-            <Btn tone="white" href={sectionHref('contact')}>
-              Start a Project
+            <Btn tone="white" onClick={() => startInquiry()}>
+              Hire me
             </Btn>
             <Btn
               tone="whiteOutline"
@@ -226,9 +183,9 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
         </Box>
       </Section>
 
-      <Section labelledBy="next-title" tone="paper" sx={{ py: { xs: 16, md: 20 } }}>
+      <Section labelledBy="next-title" tone="paper">
         <Typography id="next-title" variant="overline" component="h2" sx={{ m: 0, color: color.muted }}>
-          Next project
+          Next case study
         </Typography>
         <Box
           component="a"
@@ -245,8 +202,13 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
             [canHover]: { '&:hover svg': { transform: 'translateX(6px)' } },
           }}
         >
-          <Box component="span" sx={{ typography: 'h2' }}>
-            {next.name}
+          <Box component="span">
+            <Box component="span" sx={{ typography: 'h2', display: 'block' }}>
+              {next.name}
+            </Box>
+            <Box component="span" sx={{ display: 'block', mt: 2, color: color.slate, fontSize: '1.125rem' }}>
+              {next.summary}
+            </Box>
           </Box>
           <ArrowRight size={40} weight="light" aria-hidden />
         </Box>
@@ -254,6 +216,9 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
     </>
   )
 }
+
+// The problem and the result read as statements: the card-title size, regular weight.
+const storyType = { m: 0, typography: 'h3', fontWeight: 400 }
 
 function BackLink() {
   return (
@@ -277,6 +242,66 @@ function BackLink() {
   )
 }
 
+// The short version, for anyone who only has a minute.
+function AtAGlance({ project }: { project: FeaturedProject }) {
+  return (
+    <Box
+      component="section"
+      aria-labelledby="glance-title"
+      sx={{ mt: space.afterHeader, p: space.card, borderRadius: radius.card, bgcolor: color.paper }}
+    >
+      <Typography id="glance-title" variant="h5" component="h2" sx={{ m: 0 }}>
+        At a glance
+      </Typography>
+      <Box
+        component="dl"
+        sx={{
+          m: 0,
+          mt: 6,
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(auto-fit, minmax(0, 1fr))' },
+          columnGap: space.gutter,
+          rowGap: 6,
+        }}
+      >
+        <Meta term="Client">{project.name}</Meta>
+        <Meta term="My role">
+          <DraftAware value={project.role} />
+        </Meta>
+        {project.tools && (
+          <Meta term="Tools">
+            <DraftAware value={project.tools} />
+          </Meta>
+        )}
+        {project.outcome && <Meta term="Result">{project.outcome}</Meta>}
+        <Meta term="Live site">
+          <Box
+            component="a"
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.displayUrl} (opens in a new tab)`}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 1,
+              color: color.accent,
+              fontWeight: 500,
+              textDecoration: 'none',
+              boxShadow: 'inset 0 -1px 0 currentColor',
+              '& svg': { transition: `transform 200ms ${ease.out}` },
+              [canHover]: { '&:hover svg': { transform: 'translate(2px, -2px)' } },
+            }}
+          >
+            {project.displayUrl}
+            <ArrowUpRight size={14} weight="bold" aria-hidden />
+          </Box>
+        </Meta>
+      </Box>
+    </Box>
+  )
+}
+
 function Meta({ term, children }: { term: string; children: ReactNode }) {
   return (
     <Box sx={{ pt: 4, boxShadow: `inset 0 1px 0 ${color.rule}` }}>
@@ -290,22 +315,7 @@ function Meta({ term, children }: { term: string; children: ReactNode }) {
   )
 }
 
-function DraftAware({ value }: { value: string }) {
-  if (!isDraft(value)) return <>{value}</>
-  return (
-    <Box
-      component="span"
-      title="Draft: confirm before publishing"
-      sx={{ display: 'inline-block', px: 2, py: 0.5, borderRadius: '6px', color: '#7A5A2B', outline: `1px dashed ${color.brass}` }}
-    >
-      {value}
-    </Box>
-  )
-}
-
 type ChapterProps = {
-  index: string
-  label: string
   title: string
   titleId: string
   children: ReactNode
@@ -314,34 +324,48 @@ type ChapterProps = {
   note?: ReactNode
 }
 
-// "(02) Before and after" with its heading on the left four columns.
-function Chapter({ index, label, title, titleId, children, wide = false, note }: ChapterProps) {
+// One part of the story: a plain heading on the left, the content on the right.
+function Chapter({ title, titleId, children, wide = false, note }: ChapterProps) {
   return (
     <Box
       component="section"
       aria-labelledby={titleId}
       sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: 'repeat(12, minmax(0, 1fr))' },
-        columnGap: 6,
-        rowGap: { xs: 8, md: 12 },
+        ...grid12,
+        rowGap: 6,
         pt: { xs: 8, md: 10 },
         boxShadow: `inset 0 1px 0 ${color.rule}`,
         '& + &': { mt: { xs: 16, md: 24 } },
       }}
     >
-      <Box sx={{ gridColumn: { md: 'span 4' } }}>
-        <Reveal>
-          <SectionIndex index={index} label={label} />
-        </Reveal>
-        <SplitWords id={titleId} text={title} sx={{ typography: 'h3', m: 0, mt: 3, maxWidth: 420 }} />
+      {/* Title on the left half, text from the middle line: the same split as
+          the section headings on the home page. */}
+      <Box sx={{ gridColumn: { md: 'span 5' } }}>
+        <Typography id={titleId} variant="h3" component="h2" sx={{ m: 0 }}>
+          {title}
+        </Typography>
       </Box>
       {note && (
-        <Typography variant="body2" sx={{ gridColumn: { md: '6 / span 7' }, color: color.muted, alignSelf: 'end', maxWidth: 640 }}>
+        <Typography variant="body2" sx={{ gridColumn: { md: '7 / span 6' }, color: color.muted, alignSelf: 'end', maxWidth: 600 }}>
           {note}
         </Typography>
       )}
-      <Box sx={{ gridColumn: wide ? '1 / -1' : { md: '6 / span 7' } }}>{children}</Box>
+      <Box sx={{ gridColumn: wide ? '1 / -1' : { md: '7 / span 6' } }}>{children}</Box>
+    </Box>
+  )
+}
+
+function CheckList({ items }: { items: string[] }) {
+  return (
+    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+      {items.map((point) => (
+        <Box component="li" key={point} sx={{ display: 'flex', gap: 3, alignItems: 'baseline', py: 3, boxShadow: `inset 0 -1px 0 ${color.rule}` }}>
+          <Box component="span" aria-hidden sx={{ display: 'flex', color: color.accent, transform: 'translateY(2px)' }}>
+            <Check size={16} weight="bold" />
+          </Box>
+          {point}
+        </Box>
+      ))}
     </Box>
   )
 }
@@ -356,15 +380,15 @@ function KeyScreens({ screens, name }: { screens: DeviceScreens; name: string })
   const phone = [0, 46, 92]
 
   return (
-    <Box sx={{ display: 'grid', gap: { xs: 6, md: 8 } }}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 6, md: 8 } }}>
+    <Box sx={{ display: 'grid', gap: space.gutter }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: space.gutter }}>
         {desktop.map((shot, i) => (
           <Reveal key={shot.at} delay={i * 100} component="figure" sx={{ m: 0 }}>
             <Box
               sx={{
                 aspectRatio: '16 / 10',
                 overflow: 'hidden',
-                borderRadius: { xs: '14px', md: '20px' },
+                borderRadius: radius.card,
                 bgcolor: color.paper,
                 boxShadow: `inset 0 0 0 1px ${color.rule}`,
               }}
@@ -390,8 +414,8 @@ function KeyScreens({ screens, name }: { screens: DeviceScreens; name: string })
       <Reveal component="figure" sx={{ m: 0 }}>
         <Box
           sx={{
-            borderRadius: { xs: '20px', md: '32px' },
-            background: gradient.stage,
+            borderRadius: radius.card,
+            bgcolor: color.ivoryDeep,
             px: { xs: 4, sm: 10, md: 16 },
             py: { xs: 10, md: 16 },
             display: 'grid',
@@ -423,49 +447,6 @@ function KeyScreens({ screens, name }: { screens: DeviceScreens; name: string })
           The {name} homepage on a phone, from the top down.
         </Typography>
       </Reveal>
-    </Box>
-  )
-}
-
-// Technical SEO strengths of the live site, stated as facts about the site.
-function SeoBasics({ seo, index }: { seo: NonNullable<FeaturedProject['seo']>; index: string }) {
-  return (
-    <Box
-      component="section"
-      aria-labelledby="seo-title"
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: 'repeat(12, minmax(0, 1fr))' },
-        columnGap: 6,
-        rowGap: 8,
-        mt: { xs: 16, md: 24 },
-        pt: { xs: 8, md: 10 },
-        boxShadow: `inset 0 1px 0 ${color.rule}`,
-      }}
-    >
-      <Box sx={{ gridColumn: { md: 'span 4' } }}>
-        <Reveal>
-          <SectionIndex index={index} label="SEO basics" />
-        </Reveal>
-        <SplitWords id="seo-title" text="Set up to be found" sx={{ typography: 'h3', m: 0, mt: 3 }} />
-        <Typography variant="body2" sx={{ color: color.muted, mt: 4, maxWidth: 360 }}>
-          What search engines find on the live site, checked {seo.checked}.
-        </Typography>
-      </Box>
-      <Box component="ul" sx={{ gridColumn: { md: '6 / span 7' }, listStyle: 'none', m: 0, p: 0 }}>
-        {seo.points.map((point) => (
-          <Box
-            component="li"
-            key={point}
-            sx={{ display: 'flex', gap: 3, alignItems: 'baseline', py: 3, boxShadow: `inset 0 -1px 0 ${color.rule}` }}
-          >
-            <Box component="span" aria-hidden sx={{ display: 'flex', color: color.accent, transform: 'translateY(2px)' }}>
-              <Check size={16} weight="bold" />
-            </Box>
-            {point}
-          </Box>
-        ))}
-      </Box>
     </Box>
   )
 }

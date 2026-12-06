@@ -2,11 +2,11 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { visuallyHidden } from '@mui/utils'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { featuredProjects } from '../content/projects'
+import { allProjects } from '../content/projects'
 import { canHover, color } from '../theme/tokens'
 import { Marquee } from './Marquee'
 
-const clients = featuredProjects.filter((p) => p.logo)
+const clients = allProjects.filter((p) => p.logo && !p.logo.onDark)
 
 // The clients' own logos in one slow gray band. Each logo turns back to its
 // colors under the pointer, and the band pauses while the pointer is on it.
