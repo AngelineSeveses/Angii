@@ -11,10 +11,10 @@ const shots = (key: string): Required<ProjectImages> => ({
   mobile: `${IMAGE_BASE}${key}-mobile.webp`,
 })
 
-const localShot = (key: string): ProjectImages => ({ desktop: `/images/projects/${key}-desktop.jpg` })
+const localShot = (key: string): ProjectImages => ({ desktop: `/images/projects/${key}-desktop.webp` })
 const localShots = (key: string): Required<ProjectImages> => ({
-  desktop: `/images/projects/${key}-desktop.jpg`,
-  mobile: `/images/projects/${key}-mobile.jpg`,
+  desktop: `/images/projects/${key}-desktop.webp`,
+  mobile: `/images/projects/${key}-mobile.webp`,
 })
 
 export type Project = {
@@ -122,8 +122,8 @@ export type ClientLogo = { src: string; width: number; height: number; display: 
 // Old designs recovered from the Wayback Machine (web.archive.org), captured at
 // the same 1440 × 900 framing as the live site, so the swipe lines up.
 const archivedPair = (key: string, archived: string, { missingImages = false, from }: { missingImages?: boolean; from?: string } = {}): ComparePair => ({
-  before: `/images/projects/${key}-before.jpg`,
-  after: `/images/projects/${key}-desktop.jpg`,
+  before: `/images/projects/${key}-before.webp`,
+  after: `/images/projects/${key}-desktop.webp`,
   width: 1440,
   height: 900,
   archivedOn: archived,
@@ -291,7 +291,7 @@ export const featuredProjects: FeaturedProject[] = [
     category: 'Web Design · User Experience · WordPress',
     url: 'https://glauto.ca/',
     displayUrl: 'glauto.ca',
-    images: { ...shots('glauto'), desktop: '/images/projects/glauto-desktop.jpg' },
+    images: { ...shots('glauto'), desktop: '/images/projects/glauto-desktop.webp' },
     summary: 'Helping drivers find the right service and get in touch with the shop.',
     challenge: 'A straightforward browsing experience helps visitors find relevant automotive services and the information they need to contact the business.',
     story: [
@@ -394,5 +394,10 @@ export const allProjects: Project[] = [...featuredProjects, ...moreProjects]
 // Each featured project gets its own case study page at /work/<slug>.
 export const caseStudyHref = (slug: string) => `/work/${slug}`
 export const findCaseStudy = (slug: string) => featuredProjects.find((p) => p.slug === slug)
+
+// The picture a case study shows when its link is shared: the JPG copy of its
+// desktop screenshot, kept next to the WebP because not every app that draws
+// link previews reads WebP.
+export const shareImage = (p: Project) => ({ src: p.images.desktop.replace(/\.webp$/, '.jpg'), width: 1440, height: 900 })
 
 export const isDraft = (value: string) => /\[.*\]/.test(value)

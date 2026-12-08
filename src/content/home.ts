@@ -1,11 +1,13 @@
 import { featuredProjects } from './projects'
+import { site } from './site'
 
 // All the words on the home page, in one place, in the order they appear.
 // Rule of thumb: a heading says the point, and at most two sentences follow.
 
 export const hero = {
   // Words set in the brand blue, matched without punctuation.
-  // A point of view, not a job title: the name line above already says the role.
+  // A point of view, not a job title: the name line above it (the page's h1,
+  // built from site.ts) already says who I am, the role and where.
   title: 'I make busy business websites feel simple.',
   accent: ['feel', 'simple'],
   lead: 'I plan how a website is organized, design the screens in Figma and build them myself, in WordPress or in React, so visitors quickly see what a business offers and what to do next.',
@@ -81,7 +83,7 @@ export const process = {
 export const about = {
   title: "Hi, I'm Angeline.",
   paragraphs: [
-    "I'm a UI/UX designer and WordPress developer. I like websites that are simple to use: visitors understand what a business offers and always know what to do next.",
+    `I'm a web designer and WordPress developer based in the ${site.country}, with ${site.experience} of experience designing and building websites. I like websites that are simple to use: visitors understand what a business offers and always know what to do next.`,
     'I work across the whole project, from planning the structure and designing in Figma to building in WordPress and looking after the site once it is live. I also take on front-end development projects, building responsive interfaces in HTML, CSS, JavaScript and React.',
   ],
   services: [

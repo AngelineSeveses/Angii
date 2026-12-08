@@ -1,4 +1,4 @@
-import { availability } from './site.ts'
+import { availability, site } from './site.ts'
 
 // The questions from the first version of the site, plus one at the top for
 // people hiring. That one only shows while availability.open is true.
@@ -36,6 +36,10 @@ export const faqs = [
   {
     q: 'How much does a website cost?',
     a: "Pricing depends on the project's scope, complexity, deliverables, and timeline. Once I understand what you need, I can provide a more relevant estimate.",
+  },
+  {
+    q: 'Where are you based?',
+    a: `In the ${site.country}. I work remotely, with clients in Canada, the United States and the Netherlands.`,
   },
   {
     q: 'How long does a project take?',

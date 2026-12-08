@@ -343,7 +343,7 @@ function ProjectIndex({ open, onClose }: { open: boolean; onClose: () => void })
                   <Box
                     component="img"
                     src={p.images.desktop}
-                    alt=""
+                    alt={`The ${p.name} website homepage`}
                     width={1440}
                     height={900}
                     loading="lazy"

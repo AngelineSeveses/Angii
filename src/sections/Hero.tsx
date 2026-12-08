@@ -49,9 +49,15 @@ export function Hero() {
         {/* Open space above and below the text, so it sits in the middle of the screen. */}
         <Box aria-hidden sx={{ flex: { md: 1 }, minHeight: { md: 48 } }} />
 
+        {/* The page's main heading: who I am, what I do and where, in a small
+            line above the statement, so visitors and Google both read it
+            first. The statement below keeps its size, set as a paragraph. */}
+        <Typography id="hero-title" variant="overline" component="h1" className="hero-rise" sx={{ m: 0, mb: { xs: 4, md: 6 }, color: color.slate }}>
+          {site.name}, {site.role} in the {site.country}
+        </Typography>
+
         <SplitWords
-          component="h1"
-          id="hero-title"
+          component="p"
           text={hero.title}
           accent={hero.accent}
           immediate

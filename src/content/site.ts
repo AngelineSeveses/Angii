@@ -1,7 +1,12 @@
 export const site = {
   name: 'Angeline Seveses',
   firstName: 'Angeline',
-  role: 'UI/UX Designer & WordPress Developer',
+  role: 'Web Designer & WordPress Developer',
+  // Where I work from and for how long, said in the hero, About, the FAQ and
+  // what Google reads. countryCode is the two-letter ISO code.
+  country: 'Philippines',
+  countryCode: 'PH',
+  experience: '3+ years',
   tagline: 'I design websites that are easy to use, and I build them too.',
   email: 'angelinseveses@gmail.com',
   // The live address. Search tags, the sitemap and link previews are built from it,
@@ -18,9 +23,10 @@ export const site = {
   // Once set, a "Résumé" link shows in the hero, the About section and the footer.
   resume: '' as string,
   // The photo in the About section: a blue halftone print, 4:5, 1000 × 1250,
-  // made from a photo with scripts/halftone-portrait.swift. Leave it empty to
-  // show the "a" mark on a blue tile instead.
-  portrait: '/images/portrait.png' as string,
+  // made from a photo with scripts/halftone-portrait.swift (which writes
+  // portrait.png) and saved as a lossless WebP, half the size with the same
+  // pixels. Leave it empty to show the "a" mark on a blue tile instead.
+  portrait: '/images/portrait.webp' as string,
 } as const
 
 // What I'm looking for right now. Shown in the hero badge, "Why hire me", the
@@ -85,14 +91,19 @@ export const testimonials: Testimonial[] = [
 // the page's HTML at build time, so crawlers read it without running JavaScript.
 // Google cuts titles at about 60 characters and descriptions at about 155.
 export const homeMeta = {
-  title: `${site.name} · ${site.role}`,
-  description: `${site.name}, UI/UX designer, WordPress and front-end developer, open to part-time remote roles and freelance projects. Easy-to-use websites.`,
+  title: `${site.name} · ${site.role}, ${site.country}`,
+  description: `Web designer and WordPress developer in the ${site.country} with ${site.experience} of experience: website design, Elementor and front-end builds. Open to remote work.`,
 }
 
-export const caseStudyMeta = (project: { name: string; summary: string }) => ({
-  title: `${project.name} · Case study · ${site.name}`,
-  description: `${project.summary} A UI/UX case study by ${site.name}.`,
-})
+// Case study titles end with my name when it fits in about 65 characters;
+// for longer project names Google adds the site name itself.
+export const caseStudyMeta = (project: { name: string; summary: string }) => {
+  const title = `${project.name} · WordPress Website Case Study`
+  return {
+    title: title.length + site.name.length + 3 <= 65 ? `${title} · ${site.name}` : title,
+    description: `${project.summary} A web design and WordPress case study by ${site.name}.`,
+  }
+}
 
 // Every email link opens the visitor's mail app with a subject already filled in.
 export const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Hello from your portfolio')}`
