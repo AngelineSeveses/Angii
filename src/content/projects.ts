@@ -1,15 +1,7 @@
-// Source for featured project screenshots still hosted on marjondoping.com.
-const IMAGE_BASE = 'https://marjondoping.com/images/projects/'
-
 export type ProjectImages = {
   desktop: string // 1440 × 900 view of the homepage
   mobile?: string // 780 × 1688, used by the phone rail
 }
-
-const shots = (key: string): Required<ProjectImages> => ({
-  desktop: `${IMAGE_BASE}${key}-desktop.webp`,
-  mobile: `${IMAGE_BASE}${key}-mobile.webp`,
-})
 
 const localShot = (key: string): ProjectImages => ({ desktop: `/images/projects/${key}-desktop.webp` })
 const localShots = (key: string): Required<ProjectImages> => ({
@@ -23,6 +15,8 @@ export type Project = {
   category: string
   url: string
   displayUrl: string
+  // The site isn't loading right now: its tile shows the picture without a link.
+  offline?: boolean
   images: ProjectImages
   // The client's own logo, from their live site, for the hero's logo band.
   // `display` is its height there in px, set so the logos read at an even weight.
@@ -166,12 +160,11 @@ export const featuredProjects: FeaturedProject[] = [
       'A junk removal company with more than 20 services across Southern Ontario needs visitors to find their kind of job quickly and ask for a free quote without hunting for it.',
     // Facts from the site as it stands. Edit these to say exactly what you did.
     story: [
-      '1 Day Junk clears out homes, offices and job sites around Hamilton, Ontario. I worked on the website in WordPress with Elementor.',
+      '1 Day Junk clears out homes, offices and job sites around Hamilton, Ontario. I designed the website and built it in WordPress with Elementor.',
       'Every service, from appliance removal to estate cleanouts, has its own page under one "What we Remove" menu, so visitors can go straight to their kind of job.',
       'Every page leads to the same next step: a free quote, by form or by phone. The homepage explains the three-step process and the upfront pricing before anyone has to call.',
     ],
-    // In [brackets] until you confirm it: the case study shows a "to confirm" marker.
-    role: '[Web design, UI/UX and WordPress development]',
+    role: 'Web designer and WordPress developer (Elementor)',
     tools: 'WordPress, Elementor',
   },
   {
@@ -180,18 +173,17 @@ export const featuredProjects: FeaturedProject[] = [
     screens: screens('integra'),
     logo: { src: '/images/clients/integra.png', width: 199, height: 96, display: 42 },
     name: 'Integra Built',
-    category: 'UI/UX · WordPress Development · Responsive Design',
+    category: 'Web Design · UI/UX · Responsive Design',
     url: 'https://www.integra-built.com/',
     displayUrl: 'integra-built.com',
     images: localShot('integra'),
     summary: 'A construction website where asking for a quote is the obvious next step.',
     challenge: 'A service-focused website needs to present the business clearly, organize its offering, and make it straightforward for potential customers to enquire.',
     story: [
-      'Integra Built does construction and remodeling. I helped build their site in WordPress from the design, and worked on how the pages lead people along.',
+      'Integra Built does construction and remodeling. I designed their website, and worked on how the pages lead people along.',
       'There are a lot of services to explain, so I kept the content well organized and the interface consistent on every screen size. Visitors can see what the company does and get to the quote form without going in circles.',
     ],
-    role: 'UI/UX and WordPress development',
-    tools: 'WordPress',
+    role: 'Web designer',
     compare: archivedPair('integra', 'Sep 2025', { missingImages: true }),
     pageSpeed: speed(
       'https-www-integra-built-com/cylwbeeiq5',
@@ -216,18 +208,17 @@ export const featuredProjects: FeaturedProject[] = [
     screens: screens('americasfence'),
     logo: { src: '/images/clients/americasfence.png', width: 294, height: 64, display: 29 },
     name: 'America’s Fence & Deck',
-    category: 'Web Design · UX Improvements · WordPress',
+    category: 'Web Design · UX Improvements',
     url: 'https://www.americasfence.com/',
     displayUrl: 'americasfence.com',
     images: localShot('americasfence'),
     summary: 'Helping homeowners choose the right fence and request an estimate.',
     challenge: 'A website for a local service business should make its services easy to explore and the path to contacting the business easy to follow.',
     story: [
-      'I turned the website design into a working WordPress site for homeowners comparing fence and deck options.',
+      'I designed the website for homeowners comparing fence and deck options.',
       'The focus was practical: service pages that are easy to read, layouts that are easy to follow, and an estimate button that is never far away, from the first look at the options to the request itself.',
     ],
-    role: 'Web design, UX improvements and WordPress',
-    tools: 'WordPress',
+    role: 'Web designer',
     // Before the rebrand the company was O'Fallon Warrenton Fence; that domain now redirects here.
     compare: archivedPair('americasfence', 'Jun 2023', { missingImages: true, from: 'ofallonwarrentonfence.com' }),
     pageSpeed: speed(
@@ -252,18 +243,17 @@ export const featuredProjects: FeaturedProject[] = [
     screens: screens('jafence', 4583),
     logo: { src: '/images/clients/jafence.png', width: 166, height: 104, display: 46 },
     name: 'J&A Fence',
-    category: 'UI/UX · WordPress Development · Content Layout',
+    category: 'Web Design · UI/UX · Content Layout',
     url: 'https://jafence.com/',
     displayUrl: 'jafence.com',
     images: localShot('jafence'),
     summary: 'Fence services that are easy to browse and easy to ask about.',
     challenge: 'A service website should help visitors understand their options and find the next step without unnecessary friction.',
     story: [
-      'I helped build the J&A Fence site from its design, and spent most of my time on the service pages and how they read.',
+      'I designed the J&A Fence website, and spent most of my time on the service pages and how they read.',
       'The aim was simple. Someone should be able to look through the fencing options, understand what J&A offers, and always see how to ask for a free estimate.',
     ],
-    role: 'UI/UX, WordPress development and content layout',
-    tools: 'WordPress',
+    role: 'Web designer',
     compare: archivedPair('jafence', 'Jan 2026'),
     pageSpeed: speed(
       'https-jafence-com/98dd45jmhw',
@@ -291,15 +281,15 @@ export const featuredProjects: FeaturedProject[] = [
     category: 'Web Design · User Experience · WordPress',
     url: 'https://glauto.ca/',
     displayUrl: 'glauto.ca',
-    images: { ...shots('glauto'), desktop: '/images/projects/glauto-desktop.webp' },
+    images: localShot('glauto'),
     summary: 'Helping drivers find the right service and get in touch with the shop.',
     challenge: 'A straightforward browsing experience helps visitors find relevant automotive services and the information they need to contact the business.',
     story: [
-      'G&L Auto offers repairs, towing and used parts. I helped turn the site design into a working WordPress website for people looking for any of those.',
+      'G&L Auto offers repairs, towing and used parts. I designed the website for people looking for any of those, and built it in WordPress with Elementor.',
       'Most of the work went into the service information: making it easy to scan, so a visitor can find the right service, check the details and contact the shop without wondering where to go next.',
     ],
-    role: 'Web design, user experience and WordPress',
-    tools: 'WordPress',
+    role: 'Web designer and WordPress developer (Elementor)',
+    tools: 'WordPress, Elementor',
     compare: archivedPair('glauto', 'Sep 2025', { missingImages: true }),
     pageSpeed: speed(
       'https-glauto-ca/lqcj9mha3c',
@@ -319,7 +309,60 @@ export const featuredProjects: FeaturedProject[] = [
   },
 ]
 
+// The other websites, in the order they show on the All projects page. Category
+// is the client's line of work.
 export const moreProjects: Project[] = [
+  {
+    slug: 'dutch-dragons',
+    name: 'Dutch Dragons',
+    category: 'Business & Investment',
+    url: 'https://www.dutchdragons.nl/',
+    displayUrl: 'dutchdragons.nl',
+    images: localShots('dutchdragons'),
+  },
+  {
+    slug: 'wax-poets',
+    name: 'Wax Poets',
+    category: 'Mobile Car Detailing',
+    url: 'https://www.waxpoets.nl/',
+    displayUrl: 'waxpoets.nl',
+    images: localShot('waxpoets'),
+  },
+  {
+    slug: 'hurricane-fence',
+    name: 'Hurricane Fence',
+    category: 'Fencing',
+    url: 'https://www.hurricanefenceinc.com/residential/wood-fence/',
+    displayUrl: 'hurricanefenceinc.com',
+    images: localShot('hurricane'),
+  },
+  {
+    slug: 'at4-fence',
+    name: 'AT4 Fence & Custom Exteriors',
+    category: 'Fencing & Exteriors',
+    url: 'https://at4fence.com/',
+    displayUrl: 'at4fence.com',
+    images: localShot('at4fence'),
+  },
+  {
+    slug: 'froggy-fence',
+    name: 'Froggy Fence',
+    category: 'Fencing',
+    url: 'https://froggyfence.com/',
+    displayUrl: 'froggyfence.com',
+    // Not loading on Dec 20, 2026 (no valid certificate, an error page without
+    // one). Delete this line once the site is back, and the tile links to it.
+    offline: true,
+    images: localShot('froggy'),
+  },
+  {
+    slug: 'crusaders-fence',
+    name: 'Crusaders Fence',
+    category: 'Fencing',
+    url: 'https://crusadersfenceva.com/',
+    displayUrl: 'crusadersfenceva.com',
+    images: localShot('crusaders'),
+  },
   {
     // A case study until Dec 2026, now one of the other websites. Its write-up,
     // before/after images and PageSpeed report are in old-version/src/content/projects.ts.
@@ -327,9 +370,17 @@ export const moreProjects: Project[] = [
     logo: { src: '/images/clients/nms.png', width: 297, height: 49, display: 25 },
     name: 'New Media Services',
     category: 'Outsourcing · Web Design · UI/UX',
-    url: 'https://newmediaservices.com/',
-    displayUrl: 'newmediaservices.com',
-    images: shots('nms'),
+    url: 'https://newmediaservices.com.au/',
+    displayUrl: 'newmediaservices.com.au',
+    images: localShot('nms'),
+  },
+  {
+    slug: 'originclear',
+    name: 'OriginClear',
+    category: 'Water & Investment',
+    url: 'https://www.originclear.com/',
+    displayUrl: 'originclear.com',
+    images: localShot('originclear'),
   },
   {
     slug: 'clean-space',
@@ -356,30 +407,6 @@ export const moreProjects: Project[] = [
     images: localShots('dm'),
   },
   {
-    slug: 'burlington-food-hall',
-    name: 'Burlington Food Hall',
-    category: 'Food & Hospitality',
-    url: 'https://burlingtonfoodhall.com/',
-    displayUrl: 'burlingtonfoodhall.com',
-    images: localShots('burlington'),
-  },
-  {
-    slug: 'dutch-dragons',
-    name: 'Dutch Dragons',
-    category: 'Business & Investment',
-    url: 'https://www.dutchdragons.nl/',
-    displayUrl: 'dutchdragons.nl',
-    images: localShots('dutchdragons'),
-  },
-  {
-    slug: 'dhcb',
-    name: 'DHCB',
-    category: 'Business Operations & Automation',
-    url: 'https://dhcb.io/',
-    displayUrl: 'dhcb.io',
-    images: localShots('dhcb'),
-  },
-  {
     slug: 'canadian-towing-ottawa',
     name: 'Canadian Towing Ottawa',
     category: 'Towing & Roadside Assistance',
@@ -390,6 +417,9 @@ export const moreProjects: Project[] = [
 ]
 
 export const allProjects: Project[] = [...featuredProjects, ...moreProjects]
+
+// The page that shows every project.
+export const projectsHref = '/projects'
 
 // Each featured project gets its own case study page at /work/<slug>.
 export const caseStudyHref = (slug: string) => `/work/${slug}`

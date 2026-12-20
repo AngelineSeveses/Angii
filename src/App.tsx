@@ -4,10 +4,11 @@ import { useEffect } from 'react'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Section } from './components/Layout'
-import { findCaseStudy } from './content/projects'
+import { findCaseStudy, projectsHref } from './content/projects'
 import { InquiryProvider } from './context/InquiryProvider'
 import { scrollToTarget, startSmoothScroll } from './motion/motion'
 import { CaseStudy } from './pages/CaseStudy'
+import { Projects } from './pages/Projects'
 import { About } from './sections/About'
 import { ContactForm } from './sections/Contact'
 import { Faq } from './sections/Faq'
@@ -19,7 +20,9 @@ import { Why } from './sections/Why'
 import { Work } from './sections/Work'
 import { color } from './theme/tokens'
 
-// Two kinds of page: the home page, and a case study at /work/<slug>.
+// Three kinds of page: the home page, every project at /projects, and a case
+// study at /work/<slug>.
+const isProjects = window.location.pathname.replace(/\/$/, '') === projectsHref
 const caseSlug = window.location.pathname.match(/^\/work\/([^/]+)\/?$/)?.[1]
 const caseStudy = caseSlug ? findCaseStudy(decodeURIComponent(caseSlug)) : undefined
 
@@ -58,7 +61,9 @@ export default function App() {
       </Box>
       <Header />
       <Box component="main" id="main" tabIndex={-1} sx={{ outline: 'none' }}>
-        {caseStudy ? (
+        {isProjects ? (
+          <Projects />
+        ) : caseStudy ? (
           <CaseStudy project={caseStudy} />
         ) : caseSlug ? (
           <NotFound />
@@ -89,8 +94,8 @@ function NotFound() {
       <Typography id="missing-title" variant="h2" component="h1">
         This case study isn&rsquo;t here.
       </Typography>
-      <Box component="a" href="/#work" sx={{ display: 'inline-block', mt: 6, color: color.accent, fontWeight: 500 }}>
-        See all the work
+      <Box component="a" href={projectsHref} sx={{ display: 'inline-block', mt: 6, color: color.accent, fontWeight: 500 }}>
+        See all projects
       </Box>
     </Section>
   )

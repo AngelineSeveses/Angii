@@ -47,7 +47,7 @@ Live site: https://angelineseveses.netlify.app (set once as `site.url` in `src/c
 **Images**
 - 24 still screenshots converted to WebP: 3.4 MB → 1.5 MB, same sizes and framing. JPG copies of the five case study desktop shots are kept only for link previews.
 - The portrait is served as a lossless WebP (210 KB → 102 KB, identical pixels).
-- The "See all websites" list gives each screenshot alt text ("The Clean Space website homepage"). Purely decorative images (repeated logo band, cropped phone repeats) keep empty alt text on purpose, because their names are already read out.
+- The All projects page gives each screenshot alt text ("The Clean Space website homepage"). Purely decorative images (repeated logo band, cropped phone repeats) keep empty alt text on purpose, because their names are already read out.
 - Existing behaviour kept: below-the-fold images lazy-load; the case study's laptop screenshot loads with high priority; every image has a width and height, so nothing jumps.
 
 **Also**
@@ -67,7 +67,7 @@ Each page aims at the searches it can honestly answer. The home page is not stuf
 | Page | Main searches | Why |
 | --- | --- | --- |
 | Home | Angeline Seveses; Angeline Seveses portfolio / web designer / WordPress developer / UI/UX designer; web designer Philippines; WordPress developer Philippines; freelance web designer Philippines | It's the profile: name, role and country in the title, `h1`, About and structured data. |
-| Case studies | "<client> website"; WordPress website design; WordPress website redesign (the four with before/after); Elementor website (1 Day Junk) | Real projects are the strongest proof; they also feed Google Images. |
+| Case studies | "<client> website"; WordPress website design; WordPress website redesign (the four with before/after); Elementor website (1 Day Junk, G&L Auto) | Real projects are the strongest proof; they also feed Google Images. |
 | Future service pages (below) | web design, website design, business website design, responsive web design; WordPress development, WordPress website design; Elementor developer; landing page designer; website redesign, website maintenance services | Each needs its own page to compete. |
 | Long term | web design, web designer, WordPress developer (no location) | Very competitive; reachable only with service pages, articles and links over time. |
 
@@ -79,10 +79,10 @@ The site can take new pages the same way it has case studies: a route in `App.ts
 | --- | --- | --- |
 | Web Design | `/services/web-design` | How you plan and design a site (the Process section is a start), which projects show it best, who it's for. |
 | WordPress Development | `/services/wordpress-development` | What you build (themes, page builders, plugins you use), handover and training, the four WordPress case studies. |
-| Elementor Development | `/services/elementor` | Which projects used Elementor (only 1 Day Junk says so today), what you do in it (templates, theme builder, speed). Skip this page if Elementor isn't a big part of your work. |
+| Elementor Development | `/services/elementor` | Which projects used Elementor (1 Day Junk and G&L Auto say so today), what you do in it (templates, theme builder, speed). Skip this page if Elementor isn't a big part of your work. |
 | Landing Page Design | `/services/landing-pages` | Real landing pages you've designed, even small ones. Without examples, fold it into Web Design. |
 | Website Redesign & Maintenance | `/services/redesign-and-maintenance` | The before/after projects (Integra Built, America's Fence & Deck, J&A Fence, G&L Auto) and what your maintenance covers. |
-| Work / Projects | `/work` | An index of all 13 websites with a line each; today they live in a dialog that Google can't see until it's opened. |
+| Projects | `/projects` | Done in December 2026: every project on its own page, with its own title, description, structured data and sitemap entry. |
 
 Each page gets: its own title and description, one `h1`, a few `h2`s, the relevant case studies linked, a Hire me button, a breadcrumb and Service structured data. Write the words with me, page by page; I'll build them.
 
@@ -116,8 +116,7 @@ The headings, text and images are drawn by JavaScript after the page loads. Goog
 - **Google Analytics 4**: create a property and send me the Measurement ID (`G-…`) if you want it; I'll add it. Analytics sets cookies, so consider a short consent notice for visitors from the EU.
 - **LinkedIn**: put the portfolio link in Contact info and Featured, use the same headline ("Web Designer & WordPress Developer") and location (Philippines).
 - **Behance**: add the portfolio link to the profile, and link each Behance project to its case study here.
-- **Images on marjondoping.com**: the G&L Auto phone shot and New Media Services load from there. Copy them into `public/images/projects/` so the portfolio owns its images.
-- **1 Day Junk**: swap the staging address for the live one once it launches, and confirm the role.
+- **1 Day Junk**: swap the staging address for the live one once it launches.
 - **Custom domain** (optional, recommended): a domain such as angelineseveses.com looks more established and keeps your links if you ever leave Netlify. If you add one, set it as the primary domain in Netlify (the netlify.app address then redirects to it) and change `site.url`. Nothing about hosting or the domain was changed.
 - **Résumé**: adding the PDF (`site.resume`) gives Google and recruiters another page about your experience.
 

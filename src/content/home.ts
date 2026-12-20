@@ -18,6 +18,19 @@ export const work = {
   lead: 'Five client websites. Each case study shows the problem, what I did and how the site works now.',
 }
 
+// The page with every project, at /projects.
+export const projectsPage = {
+  title: 'All projects',
+  lead: 'Websites for construction, fencing, cleaning, logistics, towing and other businesses. Open a case study, or visit the live site.',
+  web: 'Web design & WordPress',
+  graphic: 'Graphic design',
+  // Shown under Graphic design until there are projects to put there.
+  soon: {
+    title: 'Coming soon',
+    text: 'I’m getting my graphic design projects ready to share. Until then, have a look at the websites.',
+  },
+}
+
 // The lowest Google PageSpeed accessibility score across the case study sites
 // that have been tested, phone and desktop. Worked out from projects.ts, so it
 // stays true when scores are added or refreshed.

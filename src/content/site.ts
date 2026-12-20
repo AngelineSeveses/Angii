@@ -95,13 +95,20 @@ export const homeMeta = {
   description: `Web designer and WordPress developer in the ${site.country} with ${site.experience} of experience: website design, Elementor and front-end builds. Open to remote work.`,
 }
 
+export const projectsMeta = {
+  title: `All Projects · Web Design & WordPress · ${site.name}`,
+  description: `Client websites by ${site.name}, a web designer and WordPress developer in the ${site.country}: construction, fencing, cleaning, towing and more.`,
+}
+
 // Case study titles end with my name when it fits in about 65 characters;
 // for longer project names Google adds the site name itself.
-export const caseStudyMeta = (project: { name: string; summary: string }) => {
-  const title = `${project.name} · WordPress Website Case Study`
+// WordPress is named only where it was part of my role.
+export const caseStudyMeta = (project: { name: string; summary: string; role: string }) => {
+  const wordpress = project.role.includes('WordPress')
+  const title = `${project.name} · ${wordpress ? 'WordPress Website' : 'Web Design'} Case Study`
   return {
     title: title.length + site.name.length + 3 <= 65 ? `${title} · ${site.name}` : title,
-    description: `${project.summary} A web design and WordPress case study by ${site.name}.`,
+    description: `${project.summary} A web design${wordpress ? ' and WordPress' : ''} case study by ${site.name}.`,
   }
 }
 

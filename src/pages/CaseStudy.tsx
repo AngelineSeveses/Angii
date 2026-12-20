@@ -1,8 +1,9 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { visuallyHidden } from '@mui/utils'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from '@phosphor-icons/react'
+import { ArrowRight, ArrowUpRight, Check } from '@phosphor-icons/react'
 import { type ReactNode, useEffect } from 'react'
+import { BackLink } from '../components/BackLink'
 import { BeforeAfter } from '../components/BeforeAfter'
 import { Btn } from '../components/Btn'
 import { DeviceShowcase, PhoneShell } from '../components/DeviceShowcase'
@@ -219,28 +220,6 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
 
 // The problem and the result read as statements: the card-title size, regular weight.
 const storyType = { m: 0, typography: 'h3', fontWeight: 400 }
-
-function BackLink() {
-  return (
-    <Box
-      component="a"
-      href="/#work"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 2,
-        color: color.slate,
-        textDecoration: 'none',
-        fontWeight: 500,
-        '& svg': { transition: `transform 200ms ${ease.out}` },
-        [canHover]: { '&:hover': { color: color.ink }, '&:hover svg': { transform: 'translateX(-3px)' } },
-      }}
-    >
-      <ArrowLeft size={16} weight="bold" aria-hidden />
-      All work
-    </Box>
-  )
-}
 
 // The short version, for anyone who only has a minute.
 function AtAGlance({ project }: { project: FeaturedProject }) {

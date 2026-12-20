@@ -4,12 +4,15 @@
 // sizes the project cards and case studies expect. Needs Google Chrome (macOS path below).
 // Usage: node scripts/capture-screens.mjs <url> public/images/projects <key>
 //   e.g. node scripts/capture-screens.mjs https://example.com/ public/images/projects onedayjunk
+// Add --still to save only <key>-desktop.webp (1440x900), the first screen that
+// the All projects page shows.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const [url, outDir, key] = process.argv.slice(2)
+const [url, outDir, key, mode] = process.argv.slice(2)
+const still = mode === '--still'
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const PORT = 9337
 const profile = mkdtempSync(join(tmpdir(), 'capture-'))
@@ -105,10 +108,14 @@ async function capture({ width, height, scale, mobile, cssHeight, file }) {
 try {
   await send('Page.enable')
   const results = []
-  // Laptop: 1440px wide, saved 1200px wide and 6000px tall (7200 CSS px).
-  results.push(await capture({ width: 1440, height: 900, scale: 1200 / 1440, mobile: false, cssHeight: 7200, file: `${key}-laptop.webp` }))
-  // Phone: 390px wide, saved 600px wide and 8308px tall (5400 CSS px).
-  results.push(await capture({ width: 390, height: 844, scale: 600 / 390, mobile: true, cssHeight: 5400, file: `${key}-phone.webp` }))
+  if (still) {
+    results.push(await capture({ width: 1440, height: 900, scale: 1, mobile: false, cssHeight: 900, file: `${key}-desktop.webp` }))
+  } else {
+    // Laptop: 1440px wide, saved 1200px wide and 6000px tall (7200 CSS px).
+    results.push(await capture({ width: 1440, height: 900, scale: 1200 / 1440, mobile: false, cssHeight: 7200, file: `${key}-laptop.webp` }))
+    // Phone: 390px wide, saved 600px wide and 8308px tall (5400 CSS px).
+    results.push(await capture({ width: 390, height: 844, scale: 600 / 390, mobile: true, cssHeight: 5400, file: `${key}-phone.webp` }))
+  }
   console.log(JSON.stringify(results, null, 2))
 } finally {
   ws.close()

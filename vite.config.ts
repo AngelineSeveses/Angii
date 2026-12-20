@@ -1,8 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { faqSchema } from './src/content/faqs.ts'
-import { caseStudyHref, featuredProjects, shareImage, type FeaturedProject } from './src/content/projects.ts'
-import { caseStudyMeta, homeMeta, site } from './src/content/site.ts'
+import { allProjects, caseStudyHref, featuredProjects, projectsHref, shareImage, type FeaturedProject } from './src/content/projects.ts'
+import { caseStudyMeta, homeMeta, projectsMeta, site } from './src/content/site.ts'
 
 // One page's search and link-preview details. images are the pictures on the
 // page that the sitemap lists for Google Images; data is its structured data.
@@ -102,6 +102,34 @@ const caseStudyData = (p: FeaturedProject) => {
   ]
 }
 
+// The page with every project: where it sits, and the list itself.
+const projectsData = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.name, item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'All projects', item: site.url + projectsHref },
+    ],
+  },
+  {
+    '@type': 'CollectionPage',
+    '@id': `${site.url}${projectsHref}#page`,
+    url: site.url + projectsHref,
+    name: projectsMeta.title,
+    inLanguage: 'en',
+    isPartOf: { '@id': websiteId },
+    author: { '@id': personId },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: allProjects.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: { '@type': 'CreativeWork', name: `${p.name} website`, ...(p.offline ? {} : { url: p.url }), creator: { '@id': personId } },
+      })),
+    },
+  },
+]
+
 const pages: Page[] = [
   {
     path: '/',
@@ -111,13 +139,21 @@ const pages: Page[] = [
     images: unique([site.portrait, ...featuredProjects.flatMap((p) => [p.screens?.laptop.src ?? p.images.desktop, p.screens?.phone.src])]),
     data: [website, profilePage, person, faqSchema],
   },
+  {
+    path: projectsHref,
+    ...projectsMeta,
+    type: 'website',
+    share: { src: '/og-image.png', width: 1200, height: 630, alt: `${site.name}, ${site.role}` },
+    images: unique(allProjects.map((p) => p.images.desktop)),
+    data: [...projectsData, person],
+  },
   ...featuredProjects.map((p): Page => {
     const share = shareImage(p)
     return {
       path: caseStudyHref(p.slug),
       ...caseStudyMeta(p),
       type: 'article',
-      share: { ...share, alt: `The ${p.name} homepage, designed and built by ${site.name}` },
+      share: { ...share, alt: `The ${p.name} homepage, designed ${p.role.includes('WordPress') ? 'and built ' : ''}by ${site.name}` },
       images: unique([p.screens?.laptop.src, p.screens?.phone.src, p.images.desktop, p.compare?.before]),
       data: [...caseStudyData(p), person],
     }
@@ -174,8 +210,8 @@ const sitemap = () => {
 }
 
 // Writes each page's title, description, address, preview tags and structured
-// data into its HTML. The home page fills index.html; every case study gets its
-// own copy at /work/<slug>.html, which Netlify serves at /work/<slug>.
+// data into its HTML. The home page fills index.html; every other page
+// gets its own copy, e.g. /work/<slug>.html, which Netlify serves at /work/<slug>.
 // sitemap.xml and robots.txt point Google at all of them.
 function seo(): Plugin {
   return {
