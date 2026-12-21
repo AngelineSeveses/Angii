@@ -1,19 +1,19 @@
-// Brand tokens. Three colors carry the brand: a warm ivory canvas, near-black
-// ink for type, and one ultramarine accent. The accent is for actions (buttons,
-// links), the "a" mark, a few words in the hero and the footer. No gradients,
-// no tints: one flat blue, used sparingly, so it always means "look here".
+// Brand tokens. A near-white canvas framed by hairlines, near-black ink for
+// type and for every button, and one ultramarine accent kept for small marks:
+// the "a" logo, links, the active nav line and the step numbers.
 export const color = {
   ink: '#0E0E0E',
   slate: '#3D3D3A',
-  muted: '#62625E', // 5.4:1 on ivory, 6.1:1 on paper, 4.9:1 on ivoryDeep
-  ivory: '#F1F0EC', // page canvas
-  ivoryDeep: '#E6E5E0', // sunk cards, image trays
+  muted: '#62625E', // 5.9:1 on ivory, 6.1:1 on paper, 5.4:1 on ivoryDeep
+  ivory: '#FAFAF9', // page canvas
+  ivoryDeep: '#EFEFEC', // sunk cards, image trays
   paper: '#FFFFFF',
-  rule: 'rgba(14, 14, 14, 0.12)',
+  rule: 'rgba(14, 14, 14, 0.1)',
   ruleStrong: 'rgba(14, 14, 14, 0.24)',
 
   accent: '#2B3AF7', // 6.0:1 against ivory, as text or as a fill
   accentHover: '#1F2CD6',
+  inkHover: '#2B2B29', // buttons on hover
   onAccent: '#F1F0EC', // 6.0:1 on accent
   onAccentMuted: 'rgba(241, 240, 236, 0.86)', // 5.2:1 on accent
 
@@ -28,13 +28,11 @@ export const color = {
   lilac: '#C9CCFF',
 } as const
 
-// One family for everything: Satoshi, a clean geometric sans that reads well
-// at body sizes and looks confident large. Loaded weights: 400, 500, 700
-// (Satoshi has no 600). A second face would only add noise.
-const satoshi = 'Satoshi, ui-sans-serif, system-ui, sans-serif'
+// Two faces: Geist Light for headings, quiet and precise when set large, and
+// Inter for everything you read, buttons and labels included.
 export const font = {
-  display: satoshi,
-  body: satoshi,
+  display: 'Geist, ui-sans-serif, system-ui, sans-serif',
+  body: 'Inter, ui-sans-serif, system-ui, sans-serif',
 } as const
 
 // Layout rhythm: one set of numbers for the whole site, in theme spacing units
@@ -55,10 +53,17 @@ export const grid12 = {
   columnGap: space.gutter,
 } as const
 
-// Two corner sizes only: cards, and the small tiles inside them.
+// Corner sizes: cards, the small tiles inside them, and buttons.
 export const radius = {
   card: { xs: '20px', md: '24px' },
   tile: '12px',
+  button: '10px',
+} as const
+
+// The framed column: hairlines down both sides of the content on a computer,
+// and across the page between sections.
+export const frame = {
+  side: { xs: 'none', md: `1px solid rgba(14, 14, 14, 0.1)` },
 } as const
 
 export const ease = {

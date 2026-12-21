@@ -23,11 +23,13 @@ type SplitWordsProps = {
   suffix?: ReactNode
   // Words to set in the accent color, matched case-insensitively without punctuation.
   accent?: string[]
+  // The color for those words; the brand blue unless set.
+  accentColor?: string
 }
 
 // Screen readers get the sentence once, from the hidden copy; the split words
 // are decorative and hidden from them.
-export function SplitWords({ text, component = 'h2', id, sx, mode = 'rise', delay = 0, immediate = false, dim = 0.22, suffix, accent }: SplitWordsProps) {
+export function SplitWords({ text, component = 'h2', id, sx, mode = 'rise', delay = 0, immediate = false, dim = 0.22, suffix, accent, accentColor = color.accent }: SplitWordsProps) {
   const ref = useRef<HTMLElement>(null)
   const words = text.split(' ')
   const bare = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu, '')
@@ -77,13 +79,13 @@ export function SplitWords({ text, component = 'h2', id, sx, mode = 'rise', dela
                 verticalAlign: 'top',
                 // The mask clips the rising word. Its padding, cancelled by an
                 // equal negative margin so the layout doesn't move, keeps every
-                // part of the letters inside it: descenders (Satoshi's reach
+                // part of the letters inside it: descenders (which reach about
                 // 0.23em below the baseline) and the right edge of the last
                 // letter, which tight tracking pushes up to 0.04em past the box.
                 ...(mode === 'rise' && { overflow: 'hidden', px: '0.1em', mx: '-0.1em', pb: '0.25em', mb: '-0.25em' }),
               }}
             >
-              <Box component="span" className="sw-in" sx={{ display: 'inline-block', ...(accented.has(bare(word)) && { color: color.accent }) }}>
+              <Box component="span" className="sw-in" sx={{ display: 'inline-block', ...(accented.has(bare(word)) && { color: accentColor }) }}>
                 {word}
               </Box>
             </Box>

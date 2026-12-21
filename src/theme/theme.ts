@@ -12,7 +12,7 @@ export const theme = createTheme({
   palette: {
     mode: 'light',
     primary: { main: color.accent, contrastText: '#FFFFFF' },
-    secondary: { main: color.ink, contrastText: color.ivory },
+    secondary: { main: color.ink, contrastText: color.paper },
     error: { main: '#B42318' },
     text: { primary: color.ink, secondary: color.muted },
     background: { default: color.ivory, paper: color.paper },
@@ -24,40 +24,35 @@ export const theme = createTheme({
     fontSize: 16,
     fontWeightRegular: 400,
     fontWeightMedium: 500,
-    fontWeightBold: 700,
-    // Seven text styles in all, every line height on the 4px grid except the
-    // fluid hero headline. Headings are Satoshi Medium; tracking tightens a
-    // little as the size grows. Big headings get about 1.1 to 1.2 line height,
-    // enough that descenders never touch the line below.
-    //   h1 display      44 to 136, line height 1.1 (hero only)
-    //   h2 section      36/44 · 44/52 · 56/64
+    fontWeightBold: 600,
+    // Seven text styles in all. Headings are Geist Light with tight tracking,
+    // so large type stays calm; everything you read is Inter.
+    //   h1 display      44 to 96, line height 1.05 (hero only)
+    //   h2 section      36/40 · 40/48 · 52/60
     //   h3 card title   24/32 · 28/36
     //   h4/h5 small     20/28
-    //   lead            18/28 · 20/28
+    //   lead            18/28 · 20/30, Inter Light
     //   body            16/24
     //   small/label     14/20
-    // The hero headline only. It grows with the screen (44px on a phone, 9% of
-    // the width in between, 136px at most) so it spans the grid. Line height
-    // 1.1 leaves room for Satoshi's descenders (y, p, g) between the lines.
     h1: {
       fontFamily: font.display,
-      fontWeight: 500,
-      fontSize: 'clamp(2.75rem, 9vw, 8.5rem)',
-      lineHeight: 1.1,
-      letterSpacing: '-0.045em',
+      fontWeight: 300,
+      fontSize: 'clamp(2.75rem, 6.2vw, 6rem)',
+      lineHeight: 1.05,
+      letterSpacing: '-0.04em',
     },
     h2: {
       fontFamily: font.display,
-      fontWeight: 500,
+      fontWeight: 300,
       fontSize: '2.25rem',
-      lineHeight: '2.75rem',
-      letterSpacing: '-0.025em',
-      '@media (min-width:640px)': { fontSize: '2.75rem', lineHeight: '3.25rem' },
-      '@media (min-width:1200px)': { fontSize: '3.5rem', lineHeight: '4rem' },
+      lineHeight: '2.5rem',
+      letterSpacing: '-0.03em',
+      '@media (min-width:640px)': { fontSize: '2.5rem', lineHeight: '3rem' },
+      '@media (min-width:1200px)': { fontSize: '3.25rem', lineHeight: '3.75rem' },
     },
     h3: {
       fontFamily: font.display,
-      fontWeight: 500,
+      fontWeight: 400,
       fontSize: '1.5rem',
       lineHeight: '2rem',
       letterSpacing: '-0.02em',
@@ -65,14 +60,14 @@ export const theme = createTheme({
     },
     h4: {
       fontFamily: font.display,
-      fontWeight: 500,
+      fontWeight: 400,
       fontSize: '1.25rem',
       lineHeight: '1.75rem',
       letterSpacing: '-0.01em',
     },
     h5: {
       fontFamily: font.display,
-      fontWeight: 500,
+      fontWeight: 400,
       fontSize: '1.25rem',
       lineHeight: '1.75rem',
       letterSpacing: '-0.01em',
@@ -81,9 +76,9 @@ export const theme = createTheme({
     subtitle1: {
       fontSize: '1.125rem',
       lineHeight: '1.75rem',
-      fontWeight: 400,
-      '@media (min-width:900px)': { fontSize: '1.25rem' },
-    }, // lead 18/28, 20/28
+      fontWeight: 300,
+      '@media (min-width:900px)': { fontSize: '1.25rem', lineHeight: '1.875rem' },
+    }, // lead 18/28, 20/30
     body1: { fontSize: '1rem', lineHeight: '1.5rem' }, // 16/24
     body2: { fontSize: '0.875rem', lineHeight: '1.25rem' }, // 14/20
     // Small sentence-case labels, not shouting caps.

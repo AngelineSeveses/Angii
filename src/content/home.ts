@@ -5,7 +5,7 @@ import { site } from './site'
 // Rule of thumb: a heading says the point, and at most two sentences follow.
 
 export const hero = {
-  // Words set in the brand blue, matched without punctuation.
+  // Words set in gray after the dark opening, matched without punctuation.
   // A point of view, not a job title: the name line above it (the page's h1,
   // built from site.ts) already says who I am, the role and where.
   title: 'I make busy business websites feel simple.',

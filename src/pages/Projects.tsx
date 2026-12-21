@@ -44,7 +44,7 @@ export function Projects() {
   }
 
   return (
-    <Section labelledBy="projects-title" tone="ivory" sx={{ pt: { xs: 8, md: 12 } }}>
+    <Section labelledBy="projects-title" tone="ivory" pad={{ pt: { xs: 8, md: 12 } }}>
       <BackLink label="Back to home" />
       <Typography id="projects-title" variant="h2" component="h1" sx={{ mt: { xs: 10, md: 16 } }}>
         {projectsPage.title}
@@ -131,10 +131,10 @@ function KindTabs({ kind, onChoose }: { kind: Kind; onChoose: (kind: Kind) => vo
               fontSize: { xs: '0.875rem', sm: '1rem' },
               fontWeight: 500,
               whiteSpace: 'nowrap',
-              color: selected ? color.onAccent : color.slate,
-              bgcolor: selected ? color.accent : 'transparent',
+              color: selected ? color.paper : color.slate,
+              bgcolor: selected ? color.ink : 'transparent',
               transition: 'background-color 200ms ease, color 200ms ease',
-              [canHover]: { '&:hover': { color: selected ? color.onAccent : color.ink } },
+              [canHover]: { '&:hover': { color: selected ? color.paper : color.ink } },
             }}
           >
             {projectsPage[k]}

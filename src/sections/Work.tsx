@@ -66,7 +66,7 @@ export function Work() {
   }, [])
 
   return (
-    <Section id="work" labelledBy="work-title" tone="ivory" sx={{ pt: { xs: 4, md: 8 } }}>
+    <Section id="work" labelledBy="work-title" tone="ivory" pad={{ pt: { xs: 4, md: 8 } }}>
       <SectionHeader titleId="work-title" title={work.title} lead={work.lead} />
 
       <Box
@@ -107,7 +107,7 @@ export function Work() {
         <Typography sx={{ color: color.slate, maxWidth: 560 }}>
           Plus {moreProjects.length} more client websites, for fencing, cleaning, logistics, towing and other businesses.
         </Typography>
-        <Btn tone="white" href={projectsHref}>
+        <Btn tone="black" href={projectsHref}>
           See all projects
         </Btn>
       </Box>

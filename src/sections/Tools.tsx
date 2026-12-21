@@ -74,7 +74,7 @@ export function Tools() {
   }, [])
 
   return (
-    <Section id="tools" labelledBy="tools-title" tone="ivory" sx={{ pt: 0 }}>
+    <Section id="tools" labelledBy="tools-title" tone="ivory" pad={{ pt: 0 }}>
       <SectionHeader titleId="tools-title" title={tools.title} lead={tools.lead} />
 
       <Box ref={lineRef} aria-hidden sx={{ height: '2px', bgcolor: color.rule }}>

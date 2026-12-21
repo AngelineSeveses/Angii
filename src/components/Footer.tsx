@@ -7,32 +7,37 @@ import { sectionHref } from '../lib/links'
 import { canHover, color, ease, font, space } from '../theme/tokens'
 import { AvailabilityBadge } from './Availability'
 import { Wrap } from './Layout'
-import { LogoMark } from './Logo'
-import { Marquee } from './Marquee'
 import { WaveDoodle } from './WaveDoodle'
 
+// Colors on the black footer: white text, a softer white for labels and
+// links (9.4:1), and faint white hairlines.
+const onBlack = {
+  muted: 'rgba(255, 255, 255, 0.68)',
+  rule: 'rgba(255, 255, 255, 0.14)',
+} as const
+
 const linkSx = {
-  color: color.onAccent,
+  color: onBlack.muted,
   textDecoration: 'none',
   fontSize: '1rem',
   lineHeight: '24px',
   display: 'inline-flex',
   alignItems: 'center',
   gap: 1,
-  transition: 'opacity 200ms ease',
-  [canHover]: { '&:hover': { opacity: 0.72 } },
+  transition: 'color 200ms ease',
+  [canHover]: { '&:hover': { color: color.paper } },
 } as const
 
 const outLinkSx = {
   ...linkSx,
   '& svg': { transition: `transform 200ms ${ease.out}` },
-  [canHover]: { '&:hover': { opacity: 0.72 }, '&:hover svg': { transform: 'translate(2px, -2px)' } },
+  [canHover]: { '&:hover': { color: color.paper }, '&:hover svg': { transform: 'translate(2px, -2px)' } },
 } as const
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Box>
-      <Typography variant="overline" component="h2" sx={{ color: color.lilac, m: 0, mb: 4 }}>
+      <Typography variant="overline" component="h2" sx={{ color: color.paper, m: 0, mb: 4 }}>
         {title}
       </Typography>
       <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2 }}>
@@ -42,9 +47,9 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-// The blue footer from the first version of the site: the email address set
-// large beside a waving doodle, three columns of links, then a slow band of
-// "Let's work together" across the full width.
+// The footer, in black to close the page: the email address set large beside
+// a waving doodle, three columns of links, then the copyright line, all on
+// the same framed column as everything above it.
 export function Footer() {
   const links = [
     ...site.social.filter((s) => s.href),
@@ -52,8 +57,8 @@ export function Footer() {
   ]
 
   return (
-    <Box component="footer" sx={{ bgcolor: color.accent, color: color.onAccent, pt: { xs: 20, md: 28 }, overflow: 'hidden' }}>
-      <Wrap>
+    <Box component="footer" sx={{ bgcolor: color.ink, color: color.paper, overflow: 'hidden', '--frame-rule': onBlack.rule }}>
+      <Wrap sx={{ pt: { xs: 20, md: 28 }, pb: { xs: 16, md: 20 } }}>
         {/* The waving doodle sits beside the email from lg up, above it on smaller screens. */}
         <Box
           sx={{
@@ -65,7 +70,7 @@ export function Footer() {
           }}
         >
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="overline" component="p" sx={{ m: 0, color: color.lilac }}>
+            <Typography variant="overline" component="p" sx={{ m: 0, color: onBlack.muted }}>
               Hiring, or have a project in mind?
             </Typography>
             <Box
@@ -74,9 +79,9 @@ export function Footer() {
               sx={{
                 display: 'inline-block',
                 mt: { xs: 4, md: 6 },
-                color: color.onAccent,
+                color: color.paper,
                 fontFamily: font.display,
-                fontWeight: 500,
+                fontWeight: 300,
                 // Sized so the address fits on one line at every width (375px up);
                 // breaking it mid-word is only the fallback.
                 fontSize: { xs: '1.625rem', sm: '3rem', lg: '4.25rem', xl: '5rem' },
@@ -86,9 +91,9 @@ export function Footer() {
                 textDecoration: 'underline',
                 textDecorationThickness: '0.04em',
                 textUnderlineOffset: '0.14em',
-                textDecorationColor: 'rgba(241, 240, 236, 0.4)',
+                textDecorationColor: 'rgba(255, 255, 255, 0.32)',
                 transition: 'text-decoration-color 200ms ease',
-                [canHover]: { '&:hover': { textDecorationColor: color.onAccent } },
+                [canHover]: { '&:hover': { textDecorationColor: color.paper } },
               }}
             >
               {site.email}
@@ -110,8 +115,8 @@ export function Footer() {
             <Typography variant="h3" component="p" sx={{ m: 0 }}>
               {site.name}
             </Typography>
-            <Typography sx={{ color: color.lilac, mt: 1 }}>{site.role}</Typography>
-            <Typography sx={{ color: color.onAccent, mt: 4, maxWidth: 320 }}>{site.tagline}</Typography>
+            <Typography sx={{ color: onBlack.muted, mt: 1 }}>{site.role}</Typography>
+            <Typography sx={{ color: color.paper, mt: 4, maxWidth: 320 }}>{site.tagline}</Typography>
             <AvailabilityBadge tone="accent" sx={{ mt: 6 }} />
           </Box>
           <Box sx={{ gridColumn: { md: '6 / span 2' } }}>
@@ -149,20 +154,6 @@ export function Footer() {
         </Box>
       </Wrap>
 
-      {/* Speaks to the visitor rather than repeating the name. */}
-      <Marquee seconds={48} sx={{ mt: { xs: 16, md: 24 } }}>
-        {[0, 1].map((k) => (
-          <Box key={k} sx={{ display: 'flex', alignItems: 'center', gap: '0.25em', pr: '0.25em', fontSize: { xs: '4rem', md: '9vw' }, color: color.lilac }}>
-            <Box component="span" sx={{ fontFamily: font.display, fontWeight: 500, lineHeight: 1.1, letterSpacing: '-0.04em', whiteSpace: 'nowrap', pb: '0.06em' }}>
-              Let&rsquo;s work together
-            </Box>
-            <Box sx={{ width: '0.62em', color: color.onAccent, flexShrink: 0 }}>
-              <LogoMark size="100%" />
-            </Box>
-          </Box>
-        ))}
-      </Marquee>
-
       <Wrap>
         <Box
           sx={{
@@ -171,10 +162,10 @@ export function Footer() {
             justifyContent: 'space-between',
             gap: 4,
             py: 6,
-            boxShadow: 'inset 0 1px 0 rgba(241, 240, 236, 0.22)',
+            boxShadow: `inset 0 1px 0 ${onBlack.rule}`,
           }}
         >
-          <Typography variant="body2" sx={{ color: color.lilac }}>
+          <Typography variant="body2" sx={{ color: onBlack.muted }}>
             &copy; {site.year} {site.name}. All rights reserved.
           </Typography>
           <Box
@@ -185,7 +176,7 @@ export function Footer() {
               fontSize: '0.875rem',
               lineHeight: '20px',
               '& svg': { transition: `transform 200ms ${ease.out}` },
-              [canHover]: { '&:hover': { opacity: 0.72 }, '&:hover svg': { transform: 'translateY(-2px)' } },
+              [canHover]: { '&:hover': { color: color.paper }, '&:hover svg': { transform: 'translateY(-2px)' } },
             }}
           >
             Back to top

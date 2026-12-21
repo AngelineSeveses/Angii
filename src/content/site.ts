@@ -22,11 +22,11 @@ export const site = {
   // TODO: add your résumé as a PDF in /public, e.g. '/angeline-seveses-resume.pdf'.
   // Once set, a "Résumé" link shows in the hero, the About section and the footer.
   resume: '' as string,
-  // The photo in the About section: a blue halftone print, 4:5, 1000 × 1250,
-  // made from a photo with scripts/halftone-portrait.swift (which writes
-  // portrait.png) and saved as a lossless WebP, half the size with the same
-  // pixels. Leave it empty to show the "a" mark on a blue tile instead.
-  portrait: '/images/portrait.webp' as string,
+  // The photo in the About section and the round one beside my name in the
+  // hero: a 400 × 400 studio headshot on white. Google also gets it as my
+  // picture. Leave portrait empty to show the "a" mark on a blue tile instead.
+  portrait: '/images/headshot.jpg' as string,
+  headshot: '/images/headshot.jpg' as string,
 } as const
 
 // What I'm looking for right now. Shown in the hero badge, "Why hire me", the

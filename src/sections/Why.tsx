@@ -9,14 +9,14 @@ import { availability, site } from '../content/site'
 import { useInquiry } from '../context/inquiry'
 import { color, radius, space } from '../theme/tokens'
 
-// The pitch, on the brand blue right after the work, so it stands out from
-// everything around it. Each reason leads with a number a hiring manager can
-// check on this site, then ends on what to do about it: hire me.
+// The pitch, right after the work. Each reason leads with a number a hiring
+// manager can check on this site, set in a white card on the framed page,
+// then ends on what to do about it: hire me.
 export function Why() {
   const { startInquiry } = useInquiry()
   return (
-    <Section id="why" labelledBy="why-title" tone="accent">
-      <SectionHeader titleId="why-title" title={why.title} lead={why.lead} tone="accent" />
+    <Section id="why" labelledBy="why-title" tone="ivory">
+      <SectionHeader titleId="why-title" title={why.title} lead={why.lead} />
 
       <Box
         component="ul"
@@ -36,17 +36,17 @@ export function Why() {
                 flex: 1,
                 p: space.card,
                 borderRadius: radius.card,
-                bgcolor: 'rgba(241, 240, 236, 0.08)',
-                boxShadow: 'inset 0 0 0 1px rgba(241, 240, 236, 0.16)',
+                bgcolor: color.paper,
+                boxShadow: `inset 0 0 0 1px ${color.rule}`,
               }}
             >
-              <Typography variant="h2" component="p" sx={{ m: 0, color: color.onAccent, fontVariantNumeric: 'tabular-nums' }}>
+              <Typography variant="h2" component="p" sx={{ m: 0, color: color.ink, fontVariantNumeric: 'tabular-nums' }}>
                 {point.stat}
               </Typography>
-              <Typography variant="h4" component="h3" sx={{ mt: 4, color: color.onAccent }}>
+              <Typography variant="h4" component="h3" sx={{ mt: 4, color: color.ink }}>
                 {point.label}
               </Typography>
-              <Typography sx={{ mt: 2, color: color.onAccentMuted }}>{point.body}</Typography>
+              <Typography sx={{ mt: 2, color: color.muted }}>{point.body}</Typography>
             </Box>
           </Reveal>
         ))}
@@ -56,7 +56,7 @@ export function Why() {
         sx={{
           mt: space.afterHeader,
           pt: space.afterHeader,
-          boxShadow: 'inset 0 1px 0 rgba(241, 240, 236, 0.22)',
+          boxShadow: `inset 0 1px 0 ${color.rule}`,
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -65,19 +65,19 @@ export function Why() {
         }}
       >
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}>
-          <AvailabilityBadge tone="accent" />
+          <AvailabilityBadge />
           {availability.open && (
-            <Typography sx={{ color: color.onAccentMuted, m: 0 }}>
+            <Typography sx={{ color: color.muted, m: 0 }}>
               {availability.hours} hours. Also open to {availability.also.toLowerCase()}.
             </Typography>
           )}
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3 }}>
-          <Btn tone="white" onClick={() => startInquiry()}>
+          <Btn tone="black" onClick={() => startInquiry()}>
             Hire me
           </Btn>
           {site.resume && (
-            <Btn tone="whiteOutline" href={site.resume} target="_blank" rel="noopener noreferrer">
+            <Btn tone="white" href={site.resume} target="_blank" rel="noopener noreferrer">
               Résumé (PDF)
             </Btn>
           )}

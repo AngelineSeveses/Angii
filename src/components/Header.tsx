@@ -7,25 +7,21 @@ import { useInquiry } from '../context/inquiry'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { sectionHref } from '../lib/links'
 import { pauseScroll } from '../motion/motion'
-import { canHover, color, ease, font, reducedMotion } from '../theme/tokens'
+import { canHover, color, ease, font, frame, radius, reducedMotion } from '../theme/tokens'
 import { Btn } from './Btn'
-import { LogoMark } from './Logo'
 
-// The logo: the blue "a" mark, then the name in the display face.
+// The name in the display face, on its own: no logo mark.
 export function Wordmark({ tone = 'ink' }: { tone?: 'ink' | 'ivory' }) {
   return (
-    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 2.5 }}>
-      <Box component="span" sx={{ color: tone === 'ink' ? color.accent : color.onAccent, display: 'flex' }}>
-        <LogoMark size={24} />
-      </Box>
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center' }}>
       <Typography
         component="span"
         sx={{
           fontFamily: font.display,
-          fontWeight: 500,
+          fontWeight: 400,
           fontSize: '1.125rem',
           lineHeight: '28px',
-          letterSpacing: '-0.03em',
+          letterSpacing: '-0.02em',
           color: tone === 'ink' ? color.ink : color.onAccent,
           whiteSpace: 'nowrap',
         }}
@@ -36,10 +32,11 @@ export function Wordmark({ tone = 'ink' }: { tone?: 'ink' | 'ivory' }) {
   )
 }
 
-// A light bar floating at the top of every page: logo on the left, the
-// sections in the middle (in page order), "Hire me" on the right. The link
-// for the section you're reading is underlined, and a thin blue line along the
-// bar's bottom fills as you read down the page.
+// A full-width bar along the top of every page, ruled off below and lined up
+// with the framed column: logo on the left, the sections in the middle (in
+// page order), "Hire me" on the right. The link for the section you're
+// reading turns dark with a short line under it, and a thin blue line along
+// the bar's bottom fills as you read down the page.
 export function Header() {
   const active = navItemFor(useActiveSection(navSections))
   const { startInquiry } = useInquiry()
@@ -63,26 +60,35 @@ export function Header() {
 
   return (
     <>
-      <Box component="header" sx={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1200, pointerEvents: 'none' }}>
+      <Box
+        component="header"
+        sx={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1200,
+          bgcolor: scrolled ? 'rgba(250, 250, 249, 0.86)' : color.ivory,
+          backdropFilter: scrolled ? 'blur(16px) saturate(1.3)' : 'none',
+          borderBottom: `1px solid ${color.rule}`,
+          transition: 'background-color 300ms ease',
+        }}
+      >
         <Box
           sx={{
-            pointerEvents: 'auto',
             position: 'relative',
             mx: 'auto',
             display: 'grid',
             gridTemplateColumns: { xs: '1fr auto', md: '1fr auto 1fr' },
             alignItems: 'center',
             columnGap: 4,
-            maxWidth: { xs: 'calc(100% - 16px)', md: 'min(1200px, calc(100% - 48px))' },
-            mt: { xs: '8px', md: '10px' },
-            height: { xs: 'calc(var(--header-h) - 8px)', md: 'calc(var(--header-h) - 12px)' },
-            pl: { xs: 4, md: 5 },
-            pr: 2,
-            borderRadius: { xs: '18px', md: '20px' },
-            bgcolor: scrolled ? 'rgba(255, 255, 255, 0.86)' : 'rgba(255, 255, 255, 0.6)',
-            backdropFilter: 'blur(18px) saturate(1.4)',
-            boxShadow: scrolled ? `inset 0 0 0 1px ${color.rule}, ${floatShadow}` : `inset 0 0 0 1px ${color.rule}`,
-            transition: 'background-color 300ms ease, box-shadow 300ms ease',
+            maxWidth: 1320,
+            height: 'var(--header-h)',
+            px: { xs: 4, sm: 6, lg: 10 },
+            // The frame's side lines start here and run down the page.
+            borderLeft: frame.side,
+            borderRight: frame.side,
+            borderColor: color.rule,
           }}
         >
           <Box
@@ -98,7 +104,7 @@ export function Header() {
           <NavLinks active={active} />
 
           <Box sx={{ justifySelf: 'end', display: 'flex', alignItems: 'center' }}>
-            <Btn tone="blue" size="sm" onClick={() => startInquiry()} sx={{ display: { xs: 'none', md: 'inline-flex' } }}>
+            <Btn tone="black" size="sm" onClick={() => startInquiry()} sx={{ display: { xs: 'none', md: 'inline-flex' } }}>
               Hire me
             </Btn>
             <MenuToggle open={open} onToggle={() => setOpen((o) => !o)} />
@@ -111,9 +117,9 @@ export function Header() {
             sx={{
               display: 'none',
               position: 'absolute',
-              left: { xs: 16, md: 20 },
-              right: { xs: 16, md: 20 },
-              bottom: 0,
+              left: 0,
+              right: 0,
+              bottom: -1,
               height: '2px',
               borderRadius: '2px',
               bgcolor: color.accent,
@@ -135,8 +141,6 @@ export function Header() {
     </>
   )
 }
-
-const floatShadow = '0 16px 40px -16px rgba(14, 14, 14, 0.18)'
 
 // The phone menu card floats a little off the page, like a sheet.
 const cardShadow = '0 0 0 1px rgba(14, 14, 14, 0.06), 0 1px 2px rgba(14, 14, 14, 0.06), 0 24px 48px -20px rgba(14, 14, 14, 0.3)'
@@ -160,10 +164,10 @@ function NavLinks({ active }: { active: NavId | null }) {
                   py: 2,
                   fontSize: '0.9375rem',
                   lineHeight: '20px',
-                  fontWeight: 500,
+                  fontWeight: current ? 500 : 400,
                   whiteSpace: 'nowrap',
                   textDecoration: 'none',
-                  color: current ? color.ink : color.slate,
+                  color: current ? color.ink : color.muted,
                   transition: 'color 200ms ease',
                   '&::after': {
                     content: '""',
@@ -198,7 +202,7 @@ function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => void })
     width: 14,
     height: '1.5px',
     borderRadius: 1,
-    bgcolor: color.onAccent,
+    bgcolor: color.paper,
     top: '50%',
     transition: `transform 400ms ${ease.out}`,
   } as const
@@ -213,8 +217,8 @@ function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => void })
         position: 'relative',
         width: 40,
         height: 40,
-        borderRadius: '50%',
-        bgcolor: color.accent,
+        borderRadius: radius.button,
+        bgcolor: color.ink,
         transition: `transform 160ms ${ease.out}`,
         '&:active': { transform: 'scale(0.94)' },
       }}
@@ -284,7 +288,7 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
           maxHeight: 'calc(100svh - var(--header-h) - 24px)',
           overflowY: 'auto',
           bgcolor: color.paper,
-          borderRadius: '28px',
+          borderRadius: '20px',
           boxShadow: cardShadow,
           p: 2,
           transformOrigin: 'top right',
@@ -309,12 +313,12 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
                     display: 'block',
                     px: 4,
                     py: 3,
-                    borderRadius: '18px',
+                    borderRadius: '12px',
                     textDecoration: 'none',
                     color: color.ink,
                     bgcolor: active === item.id ? color.ivory : 'transparent',
                     fontFamily: font.display,
-                    fontWeight: 500,
+                    fontWeight: 300,
                     fontSize: '1.75rem',
                     lineHeight: '36px',
                     letterSpacing: '-0.03em',
@@ -335,7 +339,7 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
 
         <Box sx={{ display: 'grid', gap: 3, mt: 2, p: 2, pt: 4, boxShadow: `inset 0 1px 0 ${color.rule}` }}>
           <Btn
-            tone="blue"
+            tone="black"
             onClick={() => {
               onClose()
               startInquiry()

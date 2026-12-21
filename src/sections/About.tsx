@@ -92,9 +92,9 @@ export function About() {
   )
 }
 
-// The photo, printed as a blue halftone on white paper, or without one, the
-// "a" mark on a blue tile. The tile is white under the photo so nothing
-// flashes blue while it loads.
+// My studio headshot, cropped to 4:5 from the top so the face stays in view,
+// or without one, the "a" mark on a blue tile. The tile is white under the
+// photo (which is on white) so nothing flashes blue while it loads.
 function Portrait() {
   return (
     <Box sx={{ aspectRatio: '4 / 5', borderRadius: radius.card, overflow: 'hidden', bgcolor: site.portrait ? color.paper : color.accent }}>
@@ -103,11 +103,11 @@ function Portrait() {
           component="img"
           src={site.portrait}
           alt={`Portrait of ${site.name}`}
-          width={1000}
-          height={1250}
+          width={400}
+          height={400}
           loading="lazy"
           decoding="async"
-          sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+          sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0%' }}
         />
       ) : (
         <Box aria-hidden sx={{ height: '100%', display: 'grid', placeItems: 'center', color: color.onAccent }}>

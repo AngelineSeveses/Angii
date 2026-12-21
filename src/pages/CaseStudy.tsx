@@ -38,7 +38,7 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
   return (
     <>
       {/* Layer 1: the summary. */}
-      <Section labelledBy="case-title" tone="ivory" sx={{ pt: { xs: 8, md: 12 }, pb: { xs: 12, md: 16 } }}>
+      <Section labelledBy="case-title" tone="ivory" pad={{ pt: { xs: 8, md: 12 }, pb: { xs: 12, md: 16 } }}>
         <BackLink />
 
         <Eyebrow sx={{ mt: { xs: 10, md: 16 } }}>Case study · {project.name}</Eyebrow>
@@ -68,7 +68,7 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
       </Section>
 
       {/* Layer 2: the story. */}
-      <Section tone="ivory" sx={{ pt: 0 }}>
+      <Section tone="ivory" pad={{ pt: 0 }}>
         <Chapter title="The problem" titleId="problem-title">
           <Typography sx={storyType}>{project.challenge}</Typography>
         </Chapter>
@@ -168,11 +168,11 @@ export function CaseStudy({ project }: { project: FeaturedProject }) {
             </Typography>
           </Box>
           <Box sx={{ gridColumn: { md: '9 / span 4' }, display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: { md: 'flex-end' } }}>
-            <Btn tone="white" onClick={() => startInquiry()}>
+            <Btn tone="black" onClick={() => startInquiry()}>
               Hire me
             </Btn>
             <Btn
-              tone="whiteOutline"
+              tone="white"
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"

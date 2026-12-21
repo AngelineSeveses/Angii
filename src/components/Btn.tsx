@@ -1,12 +1,10 @@
 import Button, { type ButtonProps } from '@mui/material/Button'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { canHover, color, ease } from '../theme/tokens'
+import { canHover, color, ease, radius } from '../theme/tokens'
 
-// Buttons come in blue and white only. blue is the main action on light
-// surfaces; white is the main action on blue surfaces and the quieter action
-// on light ones (with a hairline edge); whiteOutline is the second action on
-// blue. Labels only: no arrows.
-export type Tone = 'blue' | 'white' | 'whiteOutline'
+// Buttons are black: black is the main action, white (with a hairline edge)
+// the quieter one beside it. Soft rectangles, labels only, no arrows.
+export type Tone = 'black' | 'white'
 
 type BtnProps = Omit<ButtonProps, 'variant' | 'color' | 'size'> & {
   tone?: Tone
@@ -16,26 +14,21 @@ type BtnProps = Omit<ButtonProps, 'variant' | 'color' | 'size'> & {
 }
 
 const tones: Record<Tone, SxProps<Theme>> = {
-  blue: {
-    bgcolor: color.accent,
-    color: color.onAccent,
-    [canHover]: { '&:hover': { bgcolor: color.accentHover } },
+  black: {
+    bgcolor: color.ink,
+    color: color.paper,
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(14, 14, 14, 0.2)',
+    [canHover]: { '&:hover': { bgcolor: color.inkHover } },
   },
   white: {
     bgcolor: color.paper,
     color: color.ink,
-    boxShadow: `inset 0 0 0 1px ${color.rule}`,
+    boxShadow: `inset 0 0 0 1px ${color.ruleStrong}`,
     [canHover]: { '&:hover': { bgcolor: color.paper, boxShadow: `inset 0 0 0 1px ${color.ink}` } },
-  },
-  whiteOutline: {
-    bgcolor: 'transparent',
-    color: color.paper,
-    boxShadow: `inset 0 0 0 1px ${color.paper}`,
-    [canHover]: { '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.12)' } },
   },
 }
 
-export function Btn({ tone = 'blue', size = 'md', sx, children, ...rest }: BtnProps) {
+export function Btn({ tone = 'black', size = 'md', sx, children, ...rest }: BtnProps) {
   return (
     <Button
       disableElevation
@@ -43,12 +36,12 @@ export function Btn({ tone = 'blue', size = 'md', sx, children, ...rest }: BtnPr
       sx={[
         {
           minWidth: 0,
-          borderRadius: '999px',
+          borderRadius: radius.button,
           fontWeight: 500,
           fontSize: size === 'md' ? '1rem' : '0.875rem',
           lineHeight: size === 'md' ? '24px' : '20px',
-          px: size === 'md' ? 7 : 5,
-          py: size === 'md' ? 3 : 2.5,
+          px: size === 'md' ? 6 : 4,
+          py: size === 'md' ? 3 : 2,
           whiteSpace: 'nowrap',
           transition: `transform 160ms ${ease.out}, background-color 200ms ease, box-shadow 200ms ease, color 200ms ease`,
           '&:active': { transform: 'scale(0.97)' },

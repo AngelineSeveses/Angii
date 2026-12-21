@@ -187,7 +187,7 @@ export function ContactForm() {
               </Box>
 
               <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, pt: 2 }}>
-                <Btn type="submit" tone="blue" disabled={status === 'sending'}>
+                <Btn type="submit" tone="black" disabled={status === 'sending'}>
                   {status === 'sending' ? 'Sending…' : 'Send Project Inquiry'}
                 </Btn>
                 <Typography variant="body2" sx={{ color: color.muted }}>

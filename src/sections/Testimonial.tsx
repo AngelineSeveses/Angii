@@ -16,7 +16,7 @@ const shown = testimonials.filter((t) => !t.placeholder || import.meta.env.DEV)
 // Three sizes by length, so a one-line thank-you and a long reference fill
 // about the same space: up to 20 words at the section heading size, up to 45
 // one step down, longer ones two steps down.
-const quoteType = { fontFamily: font.display, fontWeight: 500, letterSpacing: '-0.025em' }
+const quoteType = { fontFamily: font.display, fontWeight: 400, letterSpacing: '-0.03em' }
 const quoteSize = {
   short: { fontSize: { xs: '2.25rem', sm: '2.75rem', lg: '3.5rem' }, lineHeight: { xs: '2.75rem', sm: '3.25rem', lg: '4rem' } },
   medium: { fontSize: { xs: '1.75rem', sm: '2.25rem', lg: '2.75rem' }, lineHeight: { xs: '2.25rem', sm: '2.75rem', lg: '3.25rem' } },
@@ -107,7 +107,7 @@ export function Testimonials() {
   if (count === 0) return null
 
   return (
-    <Section id="kind-words" labelledBy="kind-words-title" tone="ivory" sx={{ pt: 0 }}>
+    <Section id="kind-words" labelledBy="kind-words-title" tone="ivory" pad={{ pt: 0 }}>
       <Typography id="kind-words-title" component="h2" sx={visuallyHidden}>
         What clients and teammates say
       </Typography>

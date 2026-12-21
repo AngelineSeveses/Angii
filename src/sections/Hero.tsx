@@ -3,20 +3,20 @@ import Typography from '@mui/material/Typography'
 import { useLayoutEffect, useRef } from 'react'
 import { Btn } from '../components/Btn'
 import { ClientLogos } from '../components/ClientLogos'
+import { HeroGraphic } from '../components/HeroGraphic'
 import { Wrap } from '../components/Layout'
 import { SplitWords } from '../components/SplitWords'
 import { hero } from '../content/home'
 import { site } from '../content/site'
 import { useInquiry } from '../context/inquiry'
 import { gsap, prefersReducedMotion } from '../motion/motion'
-import { color, grid12 } from '../theme/tokens'
+import { color } from '../theme/tokens'
 
-// Laid out like the opening page of a magazine, on the same 12-column grid
-// as the rest of the site: the headline set large across the full width,
-// then under a hairline what I do on the left and the two buttons on the
-// right. On a computer it fills the first screen with the text in the middle
-// and the clients' logos at the foot, so the space is part of the design; on
-// a phone it is a simple column. No pictures: the type carries it.
+// Set like the first page of a well-made notebook, inside the framed column:
+// my portrait beside my name and role, then the statement in large light type
+// (dark, then the last words in gray), what I do, the two buttons, and the
+// clients' logos ruled off at the foot. On a computer it fills the first
+// screen; on a phone it is a simple column.
 export function Hero() {
   const { startInquiry } = useInquiry()
   const root = useRef<HTMLDivElement>(null)
@@ -25,79 +25,105 @@ export function Hero() {
     const el = root.current
     if (!el || prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      // The headline rises word by word (SplitWords); the rest follows in a
-      // short stagger, and the rule draws from the left.
+      // The statement rises word by word (SplitWords); the rest follows in a
+      // short stagger.
       gsap.from('.hero-rise', { y: 16, autoAlpha: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay: 0.35 })
-      gsap.from('.hero-rule', { scaleX: 0, duration: 1.2, ease: 'expo.inOut', delay: 0.3 })
     }, el)
     return () => ctx.revert()
   }, [])
 
   return (
-    <Box
-      ref={root}
-      component="section"
-      aria-labelledby="hero-title"
-      sx={{
-        display: 'flex',
-        pt: { xs: 10, md: 0 },
-        pb: { xs: 12, md: 10 },
-        minHeight: { md: 'calc(100svh - var(--header-h))' },
-      }}
-    >
-      <Wrap sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-        {/* Open space above and below the text, so it sits in the middle of the screen. */}
-        <Box aria-hidden sx={{ flex: { md: 1 }, minHeight: { md: 48 } }} />
+    <Box ref={root} component="section" aria-labelledby="hero-title" sx={{ display: 'flex', overflow: 'hidden' }}>
+      <Wrap
+        sx={{
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+          pt: { xs: 12, md: 20 },
+          pb: { xs: 12, md: 10 },
+          minHeight: { md: 'calc(100svh - var(--header-h))' },
+          '& > *:not(.hero-graphic)': { position: 'relative', zIndex: 1 },
+        }}
+      >
+        {/* The colorful graphic: on the right on a computer, running past
+            the frame's edge; a smaller one tucked top right on a phone. */}
+        <HeroGraphic
+          sx={{
+            position: 'absolute',
+            zIndex: 0,
+            width: { xs: 220, sm: 300, lg: 'min(46vw, 680px)' },
+            top: { xs: -40, sm: -60, lg: '42%' },
+            right: { xs: -90, sm: -100, lg: '-12%' },
+            transform: { lg: 'translateY(-50%)' },
+            opacity: { xs: 0.55, lg: 1 },
+          }}
+        />
 
-        {/* The page's main heading: who I am, what I do and where, in a small
-            line above the statement, so visitors and Google both read it
-            first. The statement below keeps its size, set as a paragraph. */}
-        <Typography id="hero-title" variant="overline" component="h1" className="hero-rise" sx={{ m: 0, mb: { xs: 4, md: 6 }, color: color.slate }}>
-          {site.name}, {site.role} in the {site.country}
-        </Typography>
+        <Box aria-hidden sx={{ flex: { md: 1 }, maxHeight: { md: 96 } }} />
+
+        {/* Who I am, what I do and where: the page's main heading, so
+            visitors and Google both read it first. */}
+        <Box className="hero-rise" sx={{ display: 'flex', alignItems: 'center', gap: { xs: 3, md: 4 }, mb: { xs: 8, md: 10 } }}>
+          {site.headshot && (
+            <Box
+              component="img"
+              src={site.headshot}
+              alt=""
+              width={56}
+              height={56}
+              sx={{ width: { xs: 48, md: 56 }, height: { xs: 48, md: 56 }, borderRadius: '50%', objectFit: 'cover', objectPosition: '50% 20%', bgcolor: color.paper, flexShrink: 0, boxShadow: `0 0 0 1px ${color.rule}` }}
+            />
+          )}
+          <Typography id="hero-title" component="h1" sx={{ m: 0, fontSize: { xs: '0.9375rem', md: '1rem' }, lineHeight: '24px' }}>
+            <Box component="span" sx={{ display: 'block', color: color.ink, fontWeight: 500 }}>
+              {site.name},
+            </Box>
+            <Box component="span" sx={{ display: 'block', color: color.muted }}>
+              {site.role} in the {site.country}
+            </Box>
+          </Typography>
+        </Box>
 
         <SplitWords
           component="p"
           text={hero.title}
           accent={hero.accent}
+          accentColor={color.muted}
           immediate
           delay={0.1}
-          sx={{ typography: 'h1', m: 0, maxWidth: '14em', textWrap: 'balance' }}
+          sx={{ typography: 'h1', color: color.ink, m: 0, maxWidth: '12em', textWrap: 'balance' }}
         />
 
-        <Box className="hero-rule" aria-hidden sx={{ height: '1px', bgcolor: color.ruleStrong, mt: { xs: 10, md: 14 }, transformOrigin: 'left center' }} />
+        <Typography variant="subtitle1" className="hero-rise" sx={{ mt: { xs: 6, md: 8 }, color: color.slate, maxWidth: 600 }}>
+          {hero.lead}
+        </Typography>
 
-        <Box sx={{ ...grid12, rowGap: 8, mt: { xs: 6, md: 8 }, alignItems: 'start' }}>
-          <Typography variant="subtitle1" className="hero-rise" sx={{ gridColumn: { md: 'span 5' }, color: color.slate }}>
-            {hero.lead}
-          </Typography>
-          <Box
-            className="hero-rise"
-            sx={{ gridColumn: { md: '8 / span 5' }, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: { md: 'flex-end' }, gap: 3 }}
-          >
-            {site.resume && (
-              <Box
-                component="a"
-                href={site.resume}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{ order: { md: -1 }, mr: { md: 3 }, color: color.ink, fontWeight: 500, textUnderlineOffset: '4px', textDecorationColor: color.ruleStrong }}
-              >
-                Résumé (PDF)
-              </Box>
-            )}
-            <Btn tone="blue" onClick={() => startInquiry()}>
-              Hire me
-            </Btn>
-            <Btn href="#work" tone="white">
-              See my work
-            </Btn>
-          </Box>
+        <Box className="hero-rise" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3, mt: { xs: 8, md: 10 } }}>
+          <Btn tone="black" onClick={() => startInquiry()}>
+            Hire me
+          </Btn>
+          <Btn href="#work" tone="white">
+            See my work
+          </Btn>
+          {site.resume && (
+            <Box
+              component="a"
+              href={site.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{ ml: 3, color: color.ink, fontWeight: 500, textUnderlineOffset: '4px', textDecorationColor: color.ruleStrong }}
+            >
+              Résumé (PDF)
+            </Box>
+          )}
         </Box>
 
         <Box aria-hidden sx={{ flex: { md: 1 }, minHeight: { md: 64 } }} />
 
-        <ClientLogos sx={{ mt: { xs: 14, md: 0 } }} />
+        <Box sx={{ mt: { xs: 14, md: 0 }, pt: { xs: 6, md: 8 }, borderTop: `1px solid ${color.rule}` }}>
+          <ClientLogos />
+        </Box>
       </Wrap>
     </Box>
   )
