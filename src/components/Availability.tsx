@@ -3,7 +3,7 @@ import type { SxProps, Theme } from '@mui/material/styles'
 import { availability } from '../content/site'
 import { color, reducedMotion } from '../theme/tokens'
 
-// "Open to part-time roles · Remote", with a green dot. The first thing a
+// "Open to work · Remote", with a green dot. The first thing a
 // recruiter checks is whether you're available, so it sits above the headline,
 // in the contact section and in the footer. It's a status, not a button.
 export function AvailabilityBadge({ tone = 'light', sx }: { tone?: 'light' | 'accent'; sx?: SxProps<Theme> }) {

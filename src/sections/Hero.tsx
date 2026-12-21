@@ -46,17 +46,18 @@ export function Hero() {
           '& > *:not(.hero-graphic)': { position: 'relative', zIndex: 1 },
         }}
       >
-        {/* The colorful graphic: on the right on a computer, running past
-            the frame's edge; a smaller one tucked top right on a phone. */}
+        {/* The colorful graphic. From 900px wide it sits on the right,
+            running past the frame's edge; on phones and upright tablets it
+            gets its own space under the buttons, so it never sits behind text. */}
         <HeroGraphic
           sx={{
+            display: { xs: 'none', md: 'block' },
             position: 'absolute',
             zIndex: 0,
-            width: { xs: 220, sm: 300, lg: 'min(46vw, 680px)' },
-            top: { xs: -40, sm: -60, lg: '42%' },
-            right: { xs: -90, sm: -100, lg: '-12%' },
-            transform: { lg: 'translateY(-50%)' },
-            opacity: { xs: 0.55, lg: 1 },
+            width: 'min(46vw, 680px)',
+            top: '42%',
+            right: '-12%',
+            transform: 'translateY(-50%)',
           }}
         />
 
@@ -118,6 +119,8 @@ export function Hero() {
             </Box>
           )}
         </Box>
+
+        <HeroGraphic sx={{ display: { xs: 'block', md: 'none' }, width: { xs: '88%', sm: 400 }, maxWidth: 440, mx: 'auto', mt: 10 }} />
 
         <Box aria-hidden sx={{ flex: { md: 1 }, minHeight: { md: 64 } }} />
 

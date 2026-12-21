@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import type { SxProps, Theme } from '@mui/material/styles'
+import { useId } from 'react'
 import { reducedMotion } from '../theme/tokens'
 
 // The colorful graphic beside the hero text: thin orbit lines turned around
@@ -10,6 +11,9 @@ const ORBITS = 30
 const colors = ['#2B3AF7', '#7B5CFF', '#E86BD3', '#FF8A80', '#FFC266']
 
 export function HeroGraphic({ sx }: { sx?: SxProps<Theme> }) {
+  // Each copy needs its own gradient id: the hero has two (one per screen
+  // size), and a shared id would point the visible one at the hidden one.
+  const gradient = `orbit-${useId().replace(/:/g, '')}`
   return (
     <Box aria-hidden className="hero-graphic" sx={[{ position: 'relative', aspectRatio: '1 / 1', pointerEvents: 'none' }, ...(Array.isArray(sx) ? sx : [sx])]}>
       {/* The glow: a blurred wheel of the same colors behind the lines. */}
@@ -37,13 +41,13 @@ export function HeroGraphic({ sx }: { sx?: SxProps<Theme> }) {
         }}
       >
         <defs>
-          <linearGradient id="hero-orbit" x1="-260" y1="-260" x2="260" y2="260" gradientUnits="userSpaceOnUse">
+          <linearGradient id={gradient} x1="-260" y1="-260" x2="260" y2="260" gradientUnits="userSpaceOnUse">
             {colors.map((c, i) => (
               <stop key={c} offset={i / (colors.length - 1)} stopColor={c} />
             ))}
           </linearGradient>
         </defs>
-        <g fill="none" stroke="url(#hero-orbit)" strokeWidth={1.25} vectorEffect="non-scaling-stroke">
+        <g fill="none" stroke={`url(#${gradient})`} strokeWidth={1.25} vectorEffect="non-scaling-stroke">
           {Array.from({ length: ORBITS }, (_, i) => {
             // Each orbit is a little rounder than the last, so the lines
             // fan out into a ring rather than crossing at one point.

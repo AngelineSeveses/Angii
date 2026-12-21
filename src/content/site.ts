@@ -34,7 +34,7 @@ export const site = {
 // you've found a role.
 export const availability = {
   open: true,
-  badge: 'Open to part-time roles',
+  badge: 'Open to work',
   where: 'Remote',
   hours: 'Flexible',
   roles: ['UI/UX Designer', 'WordPress Developer', 'Front-end Developer', 'Web Designer (design + build)'],
